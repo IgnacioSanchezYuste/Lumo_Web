@@ -10,6 +10,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrowQ = matchMedia('(max-width: 860px)');
+const touchQ = matchMedia('(hover: none) and (pointer: coarse)');
+const inlineNow = () => narrowQ.matches || touchQ.matches; // ver «dónde va Milo»
 const base = import.meta.env.BASE_URL;
 
 // Configuración del despliegue (ver README): si faltan, el formulario funciona en modo demo
@@ -87,7 +89,7 @@ const tagsEl = $('#tags'); let tagEls = [];
 /* ---------------- escena ---------------- */
 const faceCanvas = document.createElement('canvas'); faceCanvas.width = faceCanvas.height = 512;
 const fctx = faceCanvas.getContext('2d');
-const lowPower = narrowQ.matches || (navigator.hardwareConcurrency || 8) <= 4;
+const lowPower = inlineNow() || (navigator.hardwareConcurrency || 8) <= 4;
 const gl = $('#gl');
 const stage = createStage(gl, faceCanvas, { lowPower });
 let loaded = false, introT = 0;
@@ -98,7 +100,7 @@ const ptr = { x: innerWidth / 2, y: innerHeight / 2, has: false };
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.has = true; }, { passive: true });
 let drag = 0, dragV = 0, dragY = 0, dragYV = 0, dragging = false, lastX = 0, lastY = 0;
 for (const el of $$('.scn .slot')) {
-  el.addEventListener('pointerdown', e => { dragging = true; document.body.classList.add('dragging'); lastX = e.clientX; lastY = e.clientY; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerdown', e => { dragging = true; if (e.pointerType === 'mouse') document.body.classList.add('dragging'); lastX = e.clientX; lastY = e.clientY; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => {
     if (!dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
@@ -111,16 +113,19 @@ for (const el of $$('.scn .slot')) {
 
 /* ---------------- scroll ---------------- */
 let lenis = null;
-if (!reduce) { lenis = new Lenis({ lerp: .14, smoothWheel: true }); }
+if (!reduce && !inlineNow()) { lenis = new Lenis({ lerp: .14, smoothWheel: true }); }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'); if (id.length < 2) return; const el = $(id); if (!el) return;
-  e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#hero' ? 0 : -64 }) : el.scrollIntoView();
+  e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#hero' ? 0 : -64 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }));
 function progressOf(el) { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); }
 
 /* ---------------- dónde va Milo ----------------
    Cada sección .scn tiene un hueco (.slot). Milo se coloca en el hueco de la sección activa, de pie sobre su
-   borde de abajo. Al cambiar de sección se desliza del hueco viejo al nuevo.
+   borde de abajo. Dos formas de pintarlo:
+   - Escritorio: un canvas fijo a pantalla completa. Al cambiar de sección se desliza del hueco viejo al nuevo.
+   - Móvil y pantallas táctiles: el scroll lo mueve el navegador sin esperar a JavaScript, y un canvas fijo iría
+     siempre por detrás, a saltitos. Por eso cada hueco lleva su propio canvas 2D, que se mueve con la página.
    fit: milímetros de alto y de ancho que tienen que caber en el hueco. */
 const SCN = $$('.scn').map(el => ({ el, m: el.dataset.m, slot: $('.slot', el) }));
 const POSE = {
@@ -134,6 +139,33 @@ function placeAt(s) {
   const r = s.slot.getBoundingClientRect(); if (!r.width || !r.height) return null;
   const p = POSE[s.m], u = Math.min(r.height / p.fit[0], r.width / p.fit[1]);
   return { x: r.left + r.width / 2, y: p.center ? r.top + r.height / 2 : r.bottom - FLOOR * u, u };
+}
+
+const PADX = 80, PADY = 56; // aire alrededor del hueco, para la sombra
+let inline = null, bufW = 0, bufH = 0;
+function setInline(on) {
+  if (on === inline) return; inline = on; shown = null; bufW = bufH = 0;
+  gl.style.display = on ? 'none' : '';
+  for (const s of SCN) {
+    s.cv?.remove(); s.cv = null;
+    if (on) { s.cv = document.createElement('canvas'); s.cv.className = 'mv'; s.cv.setAttribute('aria-hidden', 'true'); s.ctx = s.cv.getContext('2d'); s.w = s.h = 0; s.state = stage.pose(); s.slot.append(s.cv); }
+  }
+  if (!on) stage.resize();
+}
+addEventListener('resize', () => { if (!inline) stage.resize(); });
+// pinta el hueco de una sección; solo toca el tamaño del canvas si de verdad ha cambiado
+function paintSlot(s, dt, S) {
+  const r = s.slot.getBoundingClientRect(), p = POSE[s.m];
+  const px = Math.round(clamp(Math.min(r.left, document.documentElement.clientWidth - r.right), 0, PADX)), w = Math.round(r.width) + px * 2, h = Math.round(r.height) + PADY * 2;
+  if (w !== s.w || h !== s.h) {
+    s.w = w; s.h = h; const pr = stage.pixelRatio;
+    s.cv.width = Math.floor(w * pr); s.cv.height = Math.floor(h * pr);
+    s.cv.style.cssText = `left:${-px}px;top:${-PADY}px;width:${w}px;height:${h}px`;
+  }
+  if (w > bufW || h > bufH) { bufW = Math.max(w, bufW); bufH = Math.max(h, bufH); stage.setBuffer(bufW, bufH); }
+  const u = Math.min(r.height / p.fit[0], r.width / p.fit[1]);
+  stage.frameTo(s.ctx, w, h, dt, { ...S, state: s.state, unit: u, cx: w / 2 + S.dx * u, cy: p.center ? h / 2 : h - PADY - FLOOR * u });
+  s.cv.classList.add('on');
 }
 
 const acc = { orejas: false, gorro: false, capsulas: true };
@@ -193,12 +225,31 @@ $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#r
 
 /* ---------------- bucle ---------------- */
 const tagV = new Vector3(), tip = $('#tip'), okEl = $('#ok');
-const visible = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.height > 0; };
+const visible = (el, m = 0) => { const r = el.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m && r.height > 0; };
+// cara de Milo en cada sección
+function faceOf(mode, exP, now, since) {
+  switch (mode) {
+    case 'hero': return since < .9 ? 'duerme' : since < 3.2 ? 'contento' : 'base';
+    case 'que': return 'escucha';
+    case 'viaje': return TRIP[tripI].f;
+    case 'dentro': return exP > .9 ? 'contento' : exP > .62 ? 'sorpresa' : 'base';
+    case 'hola': return greet && now - greet < 6000 ? 'saludo' : pickedFace;
+    case 'tuyo': return accT && now - accT < 1600 ? 'sorpresa' : 'contento';
+    default: return 'contento';
+  }
+}
+// lo que necesita la escena en cada sección; dx = desplazamiento lateral en mm para centrar el despiece
+function sceneOf(mode, exP, gx, gy) {
+  const p = POSE[mode], d = mode === 'dentro', back = exP < .88 ? 1 : 1 - clamp((exP - .88) / .1);
+  return { ry: p.ry + drag + gx * .24 + (d ? exP * .3 : 0), rx: p.rx + dragY + gy * .05, shrink: d ? 1.25 - .25 * clamp(exP / .34) * back : 1,
+    dx: d ? -(narrowQ.matches ? 32 : 22) * clamp((exP - .5) / .14) * back : 0, explode: d ? exP : 0, exOn: d, acc: d ? BARE : acc, instant: reduce };
+}
 let last = performance.now(), tripI = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
   lenis?.raf(now);
+  setInline(inlineNow());
   const narrow = narrowQ.matches, mid = innerHeight * .5;
 
   // sección 3D activa: la que está más cerca del centro de la ventana
@@ -213,7 +264,7 @@ function loop(now) {
     tripEls.forEach((e, i) => e.classList.toggle('on', i === tripI));
     const r = $('#stops').getBoundingClientRect();
     $('#line').style.clipPath = `inset(0 0 ${(100 - clamp((innerHeight * .55 - r.top) / r.height) * 100).toFixed(1)}% 0)`;
-    if (narrow) tripEls.forEach((e, i) => drawFace($('canvas', e).getContext('2d'), 168, TRIP[i].f, t));
+    if (narrow) tripEls.forEach((e, i) => { const c = $('canvas', e); if (visible(c)) drawFace(c.getContext('2d'), 168, TRIP[i].f, t); });
   }
 
   // despiece
@@ -223,8 +274,21 @@ function loop(now) {
   progEls.forEach((e, i) => e.classList.toggle('on', i <= si));
   $('.hov').classList.toggle('on', exP > .08 && exP < .9);
 
-  if (mode === 'hola' && on) faceEls.forEach((c, i) => drawFace(c.getContext('2d'), 168, FACES[i].k, t + i));
+  if (visible($('#faces'))) faceEls.forEach((c, i) => drawFace(c.getContext('2d'), 168, FACES[i].k, t + i));
   if (okEl.style.display === 'block') drawFace($('#okf').getContext('2d'), 240, 'contento', t);
+
+  const keep = mode === 'dentro' ? 1 : .985; // desmontado, el giro se queda donde lo dejes
+  if (!dragging) { drag += dragV; dragV *= .92; dragY += dragYV; dragYV *= .92; drag *= keep; dragY = clamp(dragY * keep, -.5, .9); }
+  const since = loaded ? (now - introT) / 1000 : 0, hi = lang === 'en' ? `Hi, ${gname}!` : `¡Hola, ${gname}!`;
+
+  // móvil: cada hueco a la vista se pinta en su propio canvas
+  if (inline) {
+    if (loaded) for (const s of SCN) if (visible(s.slot, 120)) {
+      drawFace(fctx, 512, faceOf(s.m, exP, now, since), t, { text: hi, ...(s.m === 'viaje' ? { gx: -.5, gy: .1 } : {}) });
+      paintSlot(s, dt, sceneOf(s.m, exP, 0, 0));
+    }
+    tagEls.forEach(d => { d.style.opacity = 0; }); return;
+  }
 
   // hueco y desplazamiento entre huecos
   const pos = on ? placeAt(best) : null;
@@ -237,35 +301,20 @@ function loop(now) {
   const fade = Math.pow(.004, dt); off.x *= fade; off.y *= fade; off.u = 1 + (off.u - 1) * fade;
   shown = { x: pos.x + off.x, y: pos.y + off.y, u: pos.u * off.u };
 
-  const keep = mode === 'dentro' ? 1 : .985; // desmontado, el giro se queda donde lo dejes
-  if (!dragging) { drag += dragV; dragV *= .92; dragY += dragYV; dragYV *= .92; drag *= keep; dragY = clamp(dragY * keep, -.5, .9); }
-  const p = POSE[mode], since = loaded ? (now - introT) / 1000 : 0;
-  const follow = ptr.has && !narrow && mode !== 'dentro' && mode !== 'viaje';
+  const follow = ptr.has && mode !== 'dentro' && mode !== 'viaje';
   const gx = follow ? clamp((ptr.x - shown.x) / innerWidth * 2.2, -1, 1) : 0, gy = follow ? clamp((ptr.y - shown.y) / innerHeight * 2, -1, 1) : 0;
-  const ry = p.ry + drag + gx * .24 + (mode === 'dentro' ? exP * .3 : 0), rx = p.rx + dragY + gy * .05;
-
-  // cara
-  let f = 'base', fo = { gx, gy: gy * .8 };
-  if (mode === 'hero') f = since < .9 ? 'duerme' : since < 3.2 ? 'contento' : 'base';
-  if (mode === 'que') f = 'escucha';
-  if (mode === 'viaje') { f = TRIP[tripI].f; fo = { gx: -.5, gy: .1 }; }
-  if (mode === 'dentro') f = exP > .9 ? 'contento' : exP > .62 ? 'sorpresa' : 'base';
-  if (mode === 'hola') f = greet && now - greet < 6000 ? 'saludo' : pickedFace;
-  if (mode === 'tuyo') f = accT && now - accT < 1600 ? 'sorpresa' : 'contento';
-  if (mode === 'fin') f = 'contento';
-  drawFace(fctx, 512, f, t, { ...fo, text: lang === 'en' ? `Hi, ${gname}!` : `¡Hola, ${gname}!` });
-
-  const out = clamp(exP / .34) * (exP < .88 ? 1 : 1 - clamp((exP - .88) / .1));
-  stage.frame(dt, { cx: shown.x - (mode === 'dentro' ? (narrow ? 32 : 22) * shown.u * clamp((exP - .5) / .14) * (exP < .88 ? 1 : 1 - clamp((exP - .88) / .1)) : 0), cy: shown.y, unit: shown.u, ry, rx, shrink: mode === 'dentro' ? 1.25 - .25 * out : 1, explode: mode === 'dentro' ? exP : 0, exOn: mode === 'dentro', acc: mode === 'dentro' ? BARE : acc, instant: reduce });
+  drawFace(fctx, 512, faceOf(mode, exP, now, since), t, { text: hi, ...(mode === 'viaje' ? { gx: -.5, gy: .1 } : { gx, gy: gy * .8 }) });
+  const S = sceneOf(mode, exP, gx, gy);
+  stage.frame(dt, { ...S, cx: shown.x + S.dx * shown.u, cy: shown.y, unit: shown.u });
 
   // etiquetas y nombre de la pieza en el despiece
-  const showTags = !narrow && mode === 'dentro' && exP > .76 && exP < .9;
+  const showTags = mode === 'dentro' && exP > .76 && exP < .9;
   tagEls.forEach(d => {
     const ok = showTags && stage.project(d.dataset.t, tagV);
     d.style.opacity = ok ? 1 : 0;
     if (ok) { d.style.left = ((tagV.x + 1) / 2 * innerWidth) + 'px'; d.style.top = ((1 - tagV.y) / 2 * innerHeight) + 'px'; }
   });
-  if (mode === 'dentro' && ptr.has && !narrow && !showTags && !dragging) {
+  if (mode === 'dentro' && ptr.has && !showTags && !dragging) {
     const n = stage.pick(ptr.x, ptr.y); stage.setHover(n);
     if (n && NAMES[n]) { tip.textContent = L(NAMES[n]); tip.style.left = ptr.x + 'px'; tip.style.top = ptr.y + 'px'; tip.classList.add('on'); } else tip.classList.remove('on');
   } else { stage.setHover(null); tip.classList.remove('on'); }

@@ -210,24 +210,36 @@ export function createStage(canvas, faceCanvas, { lowPower = false } = {}) {
   }
 
   /* ---------- bucle ---------- */
-  const cur = { ry: -2.2, rx: .06, ex: 0, shrink: 1 };
+  const pose = () => ({ ry: -2.2, rx: .06, ex: 0, shrink: 1 }), FOV = camera.fov, main = pose();
   const tmp = new THREE.Vector3();
-  function resize() {
-    renderer.setSize(innerWidth, innerHeight, false);
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  let vw = 0, vh = 0, bufH = 0;
+  function look(w, h, fov) {
+    if (w === vw && h === vh && fov === camera.fov) return;
+    vw = w; vh = h; camera.fov = fov; camera.aspect = w / h; camera.updateProjectionMatrix();
   }
-  resize(); addEventListener('resize', resize);
+  // a pantalla completa (escritorio)
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); bufH = innerHeight; look(innerWidth, innerHeight, FOV); }
+  // búfer común para pintar trozos (móvil): cada hueco usa solo la parte que necesita
+  function setBuffer(w, h) { renderer.setSize(w, h, false); bufH = h; }
+  // pinta a Milo en un trozo de w × h y lo copia en el canvas 2D de su sección
+  function frameTo(ctx, w, h, dt, S) {
+    look(w, h, 2 * Math.atan(Math.tan(FOV * Math.PI / 360) * h / 844) * 180 / Math.PI); // misma perspectiva para cualquier alto
+    renderer.setViewport(0, 0, w, h); frame(dt, S);
+    const pr = renderer.getPixelRatio(), W = ctx.canvas.width, H = ctx.canvas.height;
+    ctx.clearRect(0, 0, W, H); ctx.drawImage(canvas, 0, Math.round(bufH * pr) - H, W, H, 0, 0, W, H);
+  }
 
   /* S.cx, S.cy: centro de Milo en píxeles de la ventana. S.unit: píxeles por milímetro.
      Van sin suavizar para que Milo quede clavado a su hueco de la página al hacer scroll. */
   function frame(dt, S) {
+    const cur = S.state || main;
     const k = S.instant ? 1 : 1 - Math.pow(.0008, dt);
     cur.ry = lerp(cur.ry, S.ry, k); cur.rx = lerp(cur.rx, S.rx, k);
     cur.ex = lerp(cur.ex, S.exOn ? 1 : 0, 1 - Math.pow(.002, dt));
     cur.shrink = lerp(cur.shrink, S.shrink ?? 1, k);
 
-    const mm = 2 * Math.tan(camera.fov * Math.PI / 360) * camera.position.z / innerHeight; // mundo por píxel
-    root.position.set((S.cx - innerWidth / 2) * mm, (innerHeight / 2 - S.cy) * mm, 0);
+    const mm = 2 * Math.tan(camera.fov * Math.PI / 360) * camera.position.z / vh; // mundo por píxel
+    root.position.set((S.cx - vw / 2) * mm, (vh / 2 - S.cy) * mm, 0);
     root.scale.setScalar(S.unit * mm * cur.shrink);
     spin.rotation.set(cur.rx, cur.ry, 0);
 
@@ -255,5 +267,5 @@ export function createStage(canvas, faceCanvas, { lowPower = false } = {}) {
     return out.z < 1;
   }
 
-  return { load, frame, pick, setHover, project, camera, resize, get ready() { return ready; }, parts };
+  return { load, frame, pick, setHover, project, pose, resize, setBuffer, frameTo, pixelRatio: renderer.getPixelRatio(), get ready() { return ready; }, parts };
 }

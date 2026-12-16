@@ -31,7 +31,9 @@ section{position:relative}
 .dark{background:var(--ink);color:var(--bg);--soft:#AEB7C2;--line:rgba(242,245,248,.2)}
 .orange{background:var(--or);--soft:var(--ink);--line:rgba(11,13,16,.35)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
-.slot{cursor:grab;touch-action:pan-y;height:min(62svh,560px)}
+.slot{cursor:grab;touch-action:pan-y;height:min(62svh,560px);position:relative}
+.mv{position:absolute;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s}
+.mv.on{opacity:1}
 .road{display:block;height:12px;background:var(--road)}
 
 /* barra */
