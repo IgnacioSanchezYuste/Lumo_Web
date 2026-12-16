@@ -13,9 +13,12 @@ npm run build    # genera dist/
 ## Qué hay dentro
 
 - `index.html`: todo el texto en español (el inglés está en `src/content.js`, diccionario `EN`).
-- `src/scene.js`: escena 3D (modelo, despiece, carretera de noche, luces y bloom).
+- `src/scene.js`: Milo en 3D (modelo, luces y despiece). El canvas es transparente: el fondo lo pone cada sección.
 - `src/faces.js`: las caras de Milo dibujadas en canvas, las mismas de la marca.
-- `src/main.js`: scroll, viaje, despiece, saludo con tu nombre, formulario y referidos.
+- `src/main.js`: idioma, scroll, dónde se coloca Milo en cada sección (`.slot`), saludo con tu nombre, formulario y referidos.
+- `src/content.js`: frases del viaje, funciones, comparativa, ficha técnica y el inglés.
+- `public/vistas/`: frente, perfil y detrás para la ficha técnica, sacadas del mismo modelo 3D.
+- La marca (colores, caras y voz) sale de `Hyper_Pilot/marca/milo`: naranja y azul mirada, fondos claros, nada de espacio ni estrellas.
 - `public/milo.glb`: el modelo montado, sacado de los STL del CAD v2 y comprimido con meshopt.
 
 ## Reservas

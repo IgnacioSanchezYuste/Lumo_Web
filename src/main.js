@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import './style.css';
 import Lenis from 'lenis';
-import { svg, STEPS, STEP_AT, FACES, APPS, FAQ, EN, TRIP } from './content.js';
+import { svg, TRIP, STEPS, STEP_AT, FACES, APPS, FAQ, EN, COMPARE, FEATURES, SPECS, VIEWS } from './content.js';
 import { drawFace } from './faces.js';
 import { createStage } from './scene.js';
 
@@ -10,7 +10,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrowQ = matchMedia('(max-width: 860px)');
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const base = import.meta.env.BASE_URL;
 
 // Configuración del despliegue (ver README): si faltan, el formulario funciona en modo demo
 const CFG = {
@@ -20,10 +20,11 @@ const CFG = {
 
 /* ---------------- idioma ---------------- */
 let lang = 'es';
-const L = o => (o && (o[lang] ?? o.es)) || '';
+const L = o => (typeof o === 'string' ? o : (o && (o[lang] ?? o.es)) || '');
 const ES = {}; $$('[data-i]').forEach(e => { ES[e.dataset.i] ??= e.innerHTML; });
-const ES_EXTRA = { you: 'Tú', hi3: 'Tu nombre', sh4: 'Copiado' };
+const ES_EXTRA = { you: 'Tú', hi3: 'Tu nombre', sh4: 'Copiado', vs4: 'El asistente del móvil' };
 const T = k => lang === 'en' ? (EN[k] ?? ES[k] ?? ES_EXTRA[k]) : (ES[k] ?? ES_EXTRA[k]);
+const quote = t => lang === 'en' ? `“${t}”` : `«${t}»`;
 
 function setLang(l) {
   lang = l; document.documentElement.lang = l;
@@ -31,102 +32,112 @@ function setLang(l) {
   $$('[data-i]').forEach(e => { const v = T(e.dataset.i); if (v) e.innerHTML = v; });
   $('#em').placeholder = l === 'en' ? 'you@email.com' : 'tu@email.com';
   $('#nm').placeholder = T('hi3');
-  renderDynamic(); updateGo(); lastTrip = -2;
+  renderDynamic(); updateGo();
   try { localStorage.setItem('milo-lang', l); } catch { }
 }
 $$('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 
 /* ---------------- contenido dinámico ---------------- */
-let pickedFace = 'base';
+// cada vista es una caja de 110 × 112 mm, con el suelo a 98 mm del borde de arriba
+const dim = ([ax, a, b, at, txt]) => ax === 'h'
+  ? `<path d="M${a} ${-at}H${b}M${a} ${-at - 2}v4M${b} ${-at - 2}v4"/><text x="${(a + b) / 2}" y="${-at + 6}" text-anchor="middle">${txt} mm</text>`
+  : `<path d="M${at} ${-a}V${-b}M${at - 2} ${-a}h4M${at - 2} ${-b}h4"/><text transform="translate(${at - 2.5} ${-(a + b) / 2}) rotate(-90)" text-anchor="middle">${txt} mm</text>`;
+
+let pickedFace = 'base', tripEls = [], stepEls = [], progEls = [], faceEls = [];
 function renderDynamic() {
+  $('#trip').innerHTML = TRIP.map(s => `<li><canvas width="168" height="168" aria-hidden="true"></canvas><p class="when"><b>${s.h}</b> ${L(s.t)}</p>${s.you ? `<p class="you"><b>${T('you')}:</b> ${quote(L(s.you))}</p>` : ''}<blockquote>${quote(L(s.q))}</blockquote><p class="why">${L(s.n)}</p></li>`).join('');
   $('#prog').innerHTML = STEPS.map(() => '<i></i>').join('');
   $('#steps').innerHTML = STEPS.map(s => `<li><b>${L(s.t)}</b><span>${L(s.d)}</span></li>`).join('');
-  $('#faces').innerHTML = FACES.map(f => `<button data-f="${f.k}" aria-pressed="${f.k === pickedFace}"><canvas width="168" height="168"></canvas>${L(f.n)}</button>`).join('');
-  $('#apps').innerHTML = APPS.map(a => `<div class="app">${svg(a.i)}<b>${a.t}</b><small>${L(a.d)}</small></div>`).join('');
+  $('#faces').innerHTML = FACES.map(f => `<button data-f="${f.k}" aria-pressed="${f.k === pickedFace}"><canvas width="168" height="168" aria-hidden="true"></canvas>${L(f.n)}</button>`).join('');
+  $('#apps').innerHTML = APPS.map(a => `<div><dt>${L(a.t)}</dt><dd>${L(a.d)}</dd></div>`).join('');
+  $('#cmp').innerHTML = `<div class="cr hd" role="row"><span role="columnheader"></span><b role="columnheader">Milo</b><b role="columnheader">${T('vs4')}</b></div>` + COMPARE.map(c => `<div class="cr" role="row"><h3 role="rowheader">${L(c.r)}</h3><p role="cell">${L(c.m)}</p><p role="cell" data-h="${T('vs4')}">${L(c.a)}</p></div>`).join('');
+  $('#feats').innerHTML = FEATURES.map(f => `<article class="feat"><h3>${svg(f.i)}${L(f.t)}</h3><ul>${f.l.map(x => `<li>${L(x)}</li>`).join('')}</ul></article>`).join('');
+  $('#specs').innerHTML = SPECS.map(([a, b]) => `<div><dt>${L(a)}</dt><dd>${L(b)}</dd></div>`).join('');
+  $('#views').innerHTML = VIEWS.map(v => `<figure><div class="vw"><img src="${base}vistas/${v.k}.webp" alt="Milo, ${L(v.t).toLowerCase()}" width="1100" height="1120" loading="lazy"><svg viewBox="-55 -98 110 112" aria-hidden="true">${v.dims.map(dim).join('')}</svg></div><figcaption>${L(v.t)}</figcaption></figure>`).join('');
   $('#qs').innerHTML = FAQ.map(f => `<details><summary>${L(f.q)}</summary><p>${L(f.a)}</p></details>`).join('');
   $('#say').textContent = L(FACES.find(f => f.k === pickedFace).s);
+  tripEls = $$('#trip li'); stepEls = $$('#steps li'); progEls = $$('#prog i'); faceEls = $$('#faces canvas');
   $$('#faces button').forEach(b => b.onclick = () => {
     pickedFace = b.dataset.f; greet = 0;
     $$('#faces button').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#say').textContent = L(FACES.find(f => f.k === pickedFace).s);
   });
-  tagsEl.innerHTML = Object.keys(TAGS).map(k => `<div data-t="${k}">${esc(L(TAGS[k]))}</div>`).join('');
+  tagsEl.innerHTML = ['tapa_boton', 'placa', 'tapa_trasera', 'capsula_izq', 'cuello', 'base', 'placa_usb'].map(k => `<div data-t="${k}">${L(NAMES[k] || TAGS[k])}</div>`).join('');
+  tagEls = $$('div', tagsEl);
 }
 const TAGS = {
-  tapa_inferior_base: { es: 'Tapa con cinta adhesiva', en: 'Adhesive base plate' }, base: { es: 'Base con imán y USB-C', en: 'Magnetic base, USB-C' },
-  cuello: { es: 'Cuello inclinado', en: 'Tilted neck' }, capsula_der: { es: 'Cápsula con imán', en: 'Magnetic pod' },
-  tapa_trasera: { es: 'Tapa trasera y rejilla', en: 'Back cover and grille' }, tapa_boton: { es: 'Botón', en: 'Button' },
-  placa: { es: 'Pantalla AMOLED, micros y GPS', en: 'AMOLED, mics and GPS' },
+  tapa_inferior_base: { es: 'Tapa con cinta adhesiva', en: 'Adhesive base plate' }, base: { es: 'Base de tela, imanes y pogo', en: 'Fabric base, magnets and pogo' },
+  placa_usb: { es: 'Placa USB-C de paso', en: 'USB-C breakout board' }, cuello: { es: 'Cuello inclinado', en: 'Tilted neck' },
+  capsula_der: { es: 'Cápsula con imán', en: 'Magnetic pod' }, tapa_trasera: { es: 'Tapa trasera', en: 'Back cover' },
+  tapa_boton: { es: 'Botón naranja', en: 'Orange button' }, pulsador: { es: 'Pulsador táctil', en: 'Tactile switch' },
+  placa: { es: 'Pantalla AMOLED, micros, IMU y GPS', en: 'AMOLED, mics, IMU and GPS' }, antena_gps: { es: 'Antena GPS', en: 'GPS antenna' },
+  cable_usb: { es: 'Cable USB-C acodado', en: 'Right-angle USB-C cable' },
 };
 const NAMES = Object.assign({}, TAGS, {
-  cabeza: { es: 'Cabeza', en: 'Head' }, aro_interior: { es: 'Aro interior', en: 'Inner ring' }, luz_base: { es: 'Luz naranja', en: 'Orange light' },
-  capsula_izq: TAGS.capsula_der, franja_izq: { es: 'Franja naranja', en: 'Orange stripe' }, franja_der: { es: 'Franja naranja', en: 'Orange stripe' },
-  altavoz: { es: 'Altavoz', en: 'Speaker' }, oreja_izquierda: { es: 'Orejas', en: 'Ears' }, oreja_derecha: { es: 'Orejas', en: 'Ears' }, gorro: { es: 'Gorro', en: 'Hat' },
+  cabeza: { es: 'Cabeza', en: 'Head' }, aro_interior: { es: 'Aro interior', en: 'Inner ring' }, luz_base: TAGS.base,
+  capsula_izq: TAGS.capsula_der, franja_izq: TAGS.capsula_der, franja_der: TAGS.capsula_der,
+  oreja_izquierda: { es: 'Orejas', en: 'Ears' }, oreja_derecha: { es: 'Orejas', en: 'Ears' }, gorro: { es: 'Gorro', en: 'Hat' },
+  imanes_cabeza: { es: 'Imanes de neodimio 6 × 2', en: 'Neodymium magnets 6 × 2' }, imanes_capsula_izq: { es: 'Imanes de neodimio 6 × 2', en: 'Neodymium magnets 6 × 2' }, imanes_capsula_der: { es: 'Imanes de neodimio 6 × 2', en: 'Neodymium magnets 6 × 2' },
+  imanes_cuello: { es: 'Imanes de neodimio 10 × 3', en: 'Neodymium magnets 10 × 3' }, imanes_base: { es: 'Imanes de neodimio 10 × 3', en: 'Neodymium magnets 10 × 3' },
+  pogo_macho: { es: 'Conector pogo magnético (macho)', en: 'Magnetic pogo connector (male)' }, pogo_hembra: { es: 'Conector pogo magnético (hembra)', en: 'Magnetic pogo connector (female)' },
+  insertos: { es: 'Insertos M2 de latón', en: 'Brass M2 inserts' },
 });
-const tagsEl = $('#tags');
+const tagsEl = $('#tags'); let tagEls = [];
 
 /* ---------------- escena ---------------- */
 const faceCanvas = document.createElement('canvas'); faceCanvas.width = faceCanvas.height = 512;
 const fctx = faceCanvas.getContext('2d');
 const lowPower = narrowQ.matches || (navigator.hardwareConcurrency || 8) <= 4;
-const stage = createStage($('#gl'), faceCanvas, { lowPower });
-const lfc = $('#lfc').getContext('2d');
+const gl = $('#gl');
+const stage = createStage(gl, faceCanvas, { lowPower });
 let loaded = false, introT = 0;
-const base = import.meta.env.BASE_URL;
-stage.load(base + 'milo.glb', p => { $('#lbar').style.width = (p * 100).toFixed(0) + '%'; })
-  .then(() => { $('#lbar').style.width = '100%'; setTimeout(() => { $('#loader').classList.add('done'); loaded = true; introT = performance.now(); }, 350); })
-  .catch(e => { console.error(e); $('#loader').classList.add('done'); });
+stage.load(base + 'milo.glb').then(() => { loaded = true; introT = performance.now(); }).catch(e => console.error(e));
 
-/* ---------------- entrada del puntero ---------------- */
+/* ---------------- puntero ---------------- */
 const ptr = { x: innerWidth / 2, y: innerHeight / 2, has: false };
-addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.has = true; }, { passive: true });
-let drag = 0, dragV = 0, dragging = false, lastX = 0;
-const hero = $('#hero');
-hero.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; dragging = true; lastX = e.clientX; hero.setPointerCapture(e.pointerId); });
-hero.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; drag += dx * .012; dragV = dx * .012; });
-const endDrag = () => { dragging = false; };
-hero.addEventListener('pointerup', endDrag); hero.addEventListener('pointercancel', endDrag);
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.has = true; }, { passive: true });
+let drag = 0, dragV = 0, dragY = 0, dragYV = 0, dragging = false, lastX = 0, lastY = 0;
+for (const el of $$('.scn .slot')) {
+  el.addEventListener('pointerdown', e => { dragging = true; document.body.classList.add('dragging'); lastX = e.clientX; lastY = e.clientY; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+    drag += dx * .012; dragV = dx * .012;
+    if (e.pointerType === 'mouse') { dragY = clamp(dragY + dy * .008, -.5, .9); dragYV = dy * .008; }
+  });
+  const stop = () => { dragging = false; document.body.classList.remove('dragging'); };
+  el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
+}
 
 /* ---------------- scroll ---------------- */
 let lenis = null;
-if (!reduce) { lenis = new Lenis({ lerp: .1, smoothWheel: true }); }
+if (!reduce) { lenis = new Lenis({ lerp: .14, smoothWheel: true }); }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'); if (id.length < 2) return; const el = $(id); if (!el) return;
-  e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#precio' || id === '#hola' ? -70 : 0 }) : el.scrollIntoView();
+  e.preventDefault(); lenis ? lenis.scrollTo(el, { offset: id === '#hero' ? 0 : -64 }) : el.scrollIntoView();
 }));
-
-const secs = $$('main section');
-let mode = 'hero', tripP = 0, exP = 0;
 function progressOf(el) { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); }
 
-let lastTrip = -2;
-function renderTrip(p) {
-  let n = -1; TRIP.forEach((m, i) => { if (p >= m.at) n = i; });
-  if (n === lastTrip) return n; lastTrip = n;
-  const show = TRIP.slice(Math.max(0, n - 4), n + 1);
-  $('#chat').innerHTML = show.map((m, i) => {
-    const who = m.who === 'milo' ? 'Milo' : m.who === 'you' ? T('you') : m.from;
-    return `<div class="msg ${m.who}${m.warn ? ' warn' : ''}${i < show.length - 2 ? ' old' : ''}"><small>${esc(who)} · ${m.h}</small>${esc(L(m.q))}</div>`;
-  }).join('');
-  return n;
+/* ---------------- dónde va Milo ----------------
+   Cada sección .scn tiene un hueco (.slot). Milo se coloca en el hueco de la sección activa, de pie sobre su
+   borde de abajo. Al cambiar de sección se desliza del hueco viejo al nuevo.
+   fit: milímetros de alto y de ancho que tienen que caber en el hueco. */
+const SCN = $$('.scn').map(el => ({ el, m: el.dataset.m, slot: $('.slot', el) }));
+const POSE = {
+  hero: { ry: -.38, rx: .07, fit: [92, 74] }, que: { ry: .5, rx: .05, fit: [92, 74] }, viaje: { ry: -.42, rx: .05, fit: [92, 74] },
+  hola: { ry: -.2, rx: .04, fit: [92, 74] }, dentro: { ry: -1.3, rx: .12, fit: [182, 128], center: true }, tuyo: { ry: .38, rx: .06, fit: [112, 78] },
+  fin: { ry: -.3, rx: .06, fit: [92, 74] },
+};
+const FLOOR = 48; // del centro de giro al suelo, en mm
+let active = SCN[0], shown = null; const off = { x: 0, y: 0, u: 1 };
+function placeAt(s) {
+  const r = s.slot.getBoundingClientRect(); if (!r.width || !r.height) return null;
+  const p = POSE[s.m], u = Math.min(r.height / p.fit[0], r.width / p.fit[1]);
+  return { x: r.left + r.width / 2, y: p.center ? r.top + r.height / 2 : r.bottom - FLOOR * u, u };
 }
 
-const STATES = {
-  hero: { x: .2, y: -.01, s: 1, ry: -.35, rx: .08 },
-  que: { x: .28, y: 0, s: .82, ry: .5, rx: .05 },
-  viaje: { x: .3, y: -.1, s: .62, ry: -.45, rx: .02 },
-  dentro: { x: .13, y: -.06, s: .82, ry: -1.1, rx: .18 },
-  hola: { x: .22, y: 0, s: 1, ry: -.2, rx: .03 },
-  tuyo: { x: .22, y: 0, s: 1, ry: .6, rx: .05 },
-  fin: { x: 0, y: .1, s: .7, ry: 0, rx: .05 },
-  off: { x: .45, y: -.3, s: .5, ry: 1.2, rx: 0 },
-};
-const MOBILE = {
-  hero: { x: 0, y: .2, s: .62 }, que: { x: 0, y: .25, s: .5 }, viaje: { x: .24, y: .27, s: .3 }, dentro: { x: 0, y: .2, s: .5 },
-  hola: { x: .3, y: .9, s: .3 }, tuyo: { x: 0, y: .27, s: .46 }, fin: { x: 0, y: .21, s: .34 }, off: { x: 0, y: .5, s: .4 },
-};
-
 const acc = { orejas: false, gorro: false, capsulas: true };
+const BARE = { orejas: false, gorro: false, capsulas: true }; // para el despiece
 let accT = 0;
 $$('#acc button').forEach(b => b.onclick = () => {
   const a = b.dataset.a; acc[a] = !acc[a];
@@ -181,99 +192,86 @@ if (params.get('reserva') === 'ok') { $('#f').style.display = 'none'; $('#ok').s
 $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#ref').value); $('#cp').textContent = T('sh4'); } catch { $('#ref').select(); } };
 
 /* ---------------- bucle ---------------- */
-const tagV = new Vector3();
-let last = performance.now();
+const tagV = new Vector3(), tip = $('#tip'), okEl = $('#ok');
+const visible = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.height > 0; };
+let last = performance.now(), tripI = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
   lenis?.raf(now);
-  const narrow = narrowQ.matches;
+  const narrow = narrowQ.matches, mid = innerHeight * .5;
 
-  // sección activa
-  const mid = innerHeight * .5;
-  for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { mode = s.dataset.m; break; } }
-  $('#top').classList.toggle('on', scrollY > 40);
-  const pr = $('#precio').getBoundingClientRect();
-  $('#sticky').classList.toggle('on', scrollY > innerHeight * .8 && !(pr.top < innerHeight && pr.bottom > 0));
+  // sección 3D activa: la que está más cerca del centro de la ventana
+  let best = null, bd = Infinity;
+  for (const s of SCN) { const r = s.el.getBoundingClientRect(), d = Math.max(r.top - mid, mid - r.bottom, 0); if (d < bd) { bd = d; best = s; } }
+  const mode = best.m, on = visible(best.el);
+  $('#top').classList.toggle('on', scrollY > 10);
 
-  // frases grandes
-  const q = $('#que').getBoundingClientRect(); const qp = (innerHeight * .8 - q.top) / (q.height * .55);
-  $$('#bigs span').forEach((e, i) => e.classList.toggle('on', qp > i / 3));
-
-  // viaje
-  tripP = progressOf($('#viaje'));
-  const ti = renderTrip(tripP);
-  const cur = TRIP[Math.max(0, ti)], nxt = TRIP[Math.min(TRIP.length - 1, ti + 1)];
-  const seg = nxt === cur ? 1 : clamp((tripP - cur.at) / (nxt.at - cur.at));
-  const v = ti < 0 ? 0 : Math.round(cur.v + (nxt.v - cur.v) * seg), km = ti < 0 ? 0 : (cur.km + (nxt.km - cur.km) * seg);
-  $('#spd').textContent = v; $('#kmv').textContent = km.toFixed(0); $('#clock').textContent = ti < 0 ? '19:02' : cur.h;
-  const warn = mode === 'viaje' && ti >= 0 && !!cur.warn && seg < .85;
-  $('.spd').classList.toggle('warn', warn && v > 90);
-  $('#vig').classList.toggle('on', warn);
+  // viaje: parada activa y línea de carretera
+  if (visible($('#viaje'))) {
+    tripI = 0; tripEls.forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight * .55) tripI = i; });
+    tripEls.forEach((e, i) => e.classList.toggle('on', i === tripI));
+    const r = $('#stops').getBoundingClientRect();
+    $('#line').style.clipPath = `inset(0 0 ${(100 - clamp((innerHeight * .55 - r.top) / r.height) * 100).toFixed(1)}% 0)`;
+    if (narrow) tripEls.forEach((e, i) => drawFace($('canvas', e).getContext('2d'), 168, TRIP[i].f, t));
+  }
 
   // despiece
-  exP = progressOf($('#dentro'));
+  const exP = progressOf($('#dentro'));
   const si = STEP_AT.reduce((a, s, i) => exP >= s ? i : a, 0);
-  $$('#steps li').forEach((e, i) => e.classList.toggle('on', i === si && mode === 'dentro'));
-  $$('#prog i').forEach((e, i) => e.classList.toggle('on', i <= si));
-  $('.hov').classList.toggle('on', mode === 'dentro' && exP > .3 && exP < .88);
+  stepEls.forEach((e, i) => e.classList.toggle('on', i === si));
+  progEls.forEach((e, i) => e.classList.toggle('on', i <= si));
+  $('.hov').classList.toggle('on', exP > .08 && exP < .9);
 
-  // kickstarter
-  if ($('#ks').getBoundingClientRect().top < innerHeight * .8) $('#goal').style.width = '6%';
+  if (mode === 'hola' && on) faceEls.forEach((c, i) => drawFace(c.getContext('2d'), 168, FACES[i].k, t + i));
+  if (okEl.style.display === 'block') drawFace($('#okf').getContext('2d'), 240, 'contento', t);
 
-  // estado de Milo
-  const st = { ...STATES[mode] || STATES.off, ...(narrow ? MOBILE[mode] || MOBILE.off : {}) };
-  if (!dragging) { drag += dragV; dragV *= .92; drag *= mode === 'hero' ? .985 : .9; }
-  const gx = ptr.has ? (ptr.x / innerWidth - (.5 + st.x)) * 2.2 : Math.sin(t * .4) * .3;
-  const gy = ptr.has ? (ptr.y / innerHeight - (.45 - st.y)) * 2.2 : 0;
-  const follow = ['hero', 'hola', 'tuyo', 'que', 'fin'].includes(mode) && !narrow;
-  let ry = st.ry + drag + (follow ? clamp(gx, -1, 1) * .28 : 0) + (mode === 'dentro' ? exP * .35 : 0) + (mode === 'tuyo' && !reduce ? Math.sin(t * .5) * .35 : 0);
-  let rx = st.rx + (follow ? clamp(gy, -1, 1) * .1 : 0);
-  const shrink = mode === 'dentro' ? 1 - .36 * clamp(exP / .62) * (exP < .88 ? 1 : 1 - clamp((exP - .88) / .1)) : 1;
-  const since = loaded ? (now - introT) / 1000 : 0;
-  if (!loaded) ry = -2.6;
+  // hueco y desplazamiento entre huecos
+  const pos = on ? placeAt(best) : null;
+  gl.classList.toggle('on', loaded && !!pos);
+  if (!pos) { shown = null; tagEls.forEach(d => { d.style.opacity = 0; }); tip.classList.remove('on'); return; }
+  if (best !== active || !shown) {
+    if (shown && !reduce) { off.x = shown.x - pos.x; off.y = shown.y - pos.y; off.u = shown.u / pos.u; } else { off.x = off.y = 0; off.u = 1; }
+    active = best;
+  }
+  const fade = Math.pow(.004, dt); off.x *= fade; off.y *= fade; off.u = 1 + (off.u - 1) * fade;
+  shown = { x: pos.x + off.x, y: pos.y + off.y, u: pos.u * off.u };
+
+  const keep = mode === 'dentro' ? 1 : .985; // desmontado, el giro se queda donde lo dejes
+  if (!dragging) { drag += dragV; dragV *= .92; dragY += dragYV; dragYV *= .92; drag *= keep; dragY = clamp(dragY * keep, -.5, .9); }
+  const p = POSE[mode], since = loaded ? (now - introT) / 1000 : 0;
+  const follow = ptr.has && !narrow && mode !== 'dentro' && mode !== 'viaje';
+  const gx = follow ? clamp((ptr.x - shown.x) / innerWidth * 2.2, -1, 1) : 0, gy = follow ? clamp((ptr.y - shown.y) / innerHeight * 2, -1, 1) : 0;
+  const ry = p.ry + drag + gx * .24 + (mode === 'dentro' ? exP * .3 : 0), rx = p.rx + dragY + gy * .05;
 
   // cara
-  let f = 'base', fo = { gx: follow ? gx : 0, gy: follow ? gy * .8 : 0 };
-  if (mode === 'hero') f = since < 1.6 ? 'duerme' : since < 2.6 ? 'sorpresa' : since < 4.2 ? 'contento' : 'base';
-  if (mode === 'que') f = ['habla', 'aviso', 'contento'][clamp($$('#bigs span.on').length - 1, 0, 2)];
-  if (mode === 'viaje') { f = ti < 0 ? 'contento' : cur.f; fo = { gx: -.6, gy: .1 }; }
+  let f = 'base', fo = { gx, gy: gy * .8 };
+  if (mode === 'hero') f = since < .9 ? 'duerme' : since < 3.2 ? 'contento' : 'base';
+  if (mode === 'que') f = 'escucha';
+  if (mode === 'viaje') { f = TRIP[tripI].f; fo = { gx: -.5, gy: .1 }; }
   if (mode === 'dentro') f = exP > .9 ? 'contento' : exP > .62 ? 'sorpresa' : 'base';
   if (mode === 'hola') f = greet && now - greet < 6000 ? 'saludo' : pickedFace;
-  if (mode === 'tuyo') f = accT && now - accT < 2200 ? 'sorpresa' : 'contento';
+  if (mode === 'tuyo') f = accT && now - accT < 1600 ? 'sorpresa' : 'contento';
   if (mode === 'fin') f = 'contento';
-  const hiTxt = lang === 'en' ? `Hi, ${gname}!` : `¡Hola, ${gname}!`;
-  drawFace(fctx, 512, f, t, { ...fo, text: hiTxt });
-  if (loaded && since < 1.2) { fctx.fillStyle = `rgba(11,13,16,${1 - clamp(since / 1.1)})`; fctx.fillRect(0, 0, 512, 512); }
+  drawFace(fctx, 512, f, t, { ...fo, text: lang === 'en' ? `Hi, ${gname}!` : `¡Hola, ${gname}!` });
 
-  stage.frame(dt, t, {
-    x: st.x, y: st.y, s: st.s * shrink, ry, rx, bob: !reduce && mode !== 'dentro',
-    explode: mode === 'dentro' ? exP : 0, exOn: mode === 'dentro',
-    road: mode === 'viaje' ? 1 : 0, speed: mode === 'viaje' ? Math.max(v, ti < 0 ? 0 : 8) : 0, warn,
-    acc, glow: loaded ? clamp((since - .2) / .8) : 0, instant: reduce,
-  });
+  const out = clamp(exP / .34) * (exP < .88 ? 1 : 1 - clamp((exP - .88) / .1));
+  stage.frame(dt, { cx: shown.x - (mode === 'dentro' ? (narrow ? 32 : 22) * shown.u * clamp((exP - .5) / .14) * (exP < .88 ? 1 : 1 - clamp((exP - .88) / .1)) : 0), cy: shown.y, unit: shown.u, ry, rx, shrink: mode === 'dentro' ? 1.25 - .25 * out : 1, explode: mode === 'dentro' ? exP : 0, exOn: mode === 'dentro', acc: mode === 'dentro' ? BARE : acc, instant: reduce });
 
-  // etiquetas y hover del despiece
-  const showTags = mode === 'dentro' && exP > .76 && exP < .9;
-  if (tagV) $$('#tags div').forEach(d => {
-    const ok = stage.project(d.dataset.t, tagV);
-    d.style.left = ((tagV.x + 1) / 2 * innerWidth) + 'px'; d.style.top = ((1 - tagV.y) / 2 * innerHeight) + 'px';
-    d.style.opacity = showTags && ok ? 1 : 0;
+  // etiquetas y nombre de la pieza en el despiece
+  const showTags = !narrow && mode === 'dentro' && exP > .76 && exP < .9;
+  tagEls.forEach(d => {
+    const ok = showTags && stage.project(d.dataset.t, tagV);
+    d.style.opacity = ok ? 1 : 0;
+    if (ok) { d.style.left = ((tagV.x + 1) / 2 * innerWidth) + 'px'; d.style.top = ((1 - tagV.y) / 2 * innerHeight) + 'px'; }
   });
-  const tip = $('#tip');
-  if (mode === 'dentro' && ptr.has && !narrow && !showTags) {
+  if (mode === 'dentro' && ptr.has && !narrow && !showTags && !dragging) {
     const n = stage.pick(ptr.x, ptr.y); stage.setHover(n);
     if (n && NAMES[n]) { tip.textContent = L(NAMES[n]); tip.style.left = ptr.x + 'px'; tip.style.top = ptr.y + 'px'; tip.classList.add('on'); } else tip.classList.remove('on');
   } else { stage.setHover(null); tip.classList.remove('on'); }
-
-  // cara del cargador, miniaturas y "ok"
-  if (!loaded) drawFace(lfc, 200, 'piensa', t);
-  if (mode === 'hola') $$('#faces canvas').forEach((c, i) => drawFace(c.getContext('2d'), 168, FACES[i].k, t + i));
-  if ($('#ok').style.display === 'block') drawFace($('#okf').getContext('2d'), 240, 'contento', t);
 }
 
 /* ---------------- arranque ---------------- */
-renderDynamic();
 let saved = ''; try { saved = localStorage.getItem('milo-lang') || ''; } catch { }
 setLang(saved || ((navigator.language || 'es').startsWith('en') ? 'en' : 'es'));
 requestAnimationFrame(loop);
