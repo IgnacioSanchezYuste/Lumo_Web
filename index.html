@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Milo, el copiloto con cara</title>
+<meta name="description" content="Milo lee tus mensajes, te avisa de radares y cuida tu coche, sin que mires una pantalla. Reserva el tuyo por 1 € antes del Kickstarter.">
+<meta name="theme-color" content="#0B0D10">
+<meta property="og:title" content="Milo, el copiloto con cara">
+<meta property="og:description" content="Tú conduces. Milo se encarga del resto. Reserva por 1 €.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="milo.glb" as="fetch" crossorigin>
+</head>
+<body>
+<div id="loader"><div class="lf"><canvas id="lfc" width="200" height="200"></canvas></div><div class="lb"><i id="lbar"></i></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="vig" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="tip" aria-hidden="true"></div>
+
+<header id="top"><div class="in">
+<a href="#hero" class="brand" aria-label="Milo"><img src="logo-dark.svg" alt="Milo" width="100" height="51"></a>
+<nav><a href="#viaje" data-i="n1">Cómo funciona</a><a href="#dentro" data-i="n2">Por dentro</a><a href="#precio" data-i="n3">Precio</a><a href="#faq" data-i="n4">Preguntas</a></nav>
+<div class="lang" role="group" aria-label="Idioma"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
+<a class="btn sm" href="#precio" data-i="cta0">Reservar</a>
+</div></header>
+
+<main>
+<section id="hero" data-m="hero">
+<div class="in"><div class="txt">
+<a class="kick" href="#ks"><b>Kickstarter</b><span data-i="k1">Muy pronto. Entra el primero.</span></a>
+<h1 data-i="h1">Tú conduces. Milo se encarga del resto.</h1>
+<p class="lead" data-i="h2">El copiloto con cara que lee tus mensajes, te avisa de radares y cuida tu coche. Sin que mires una pantalla.</p>
+<div class="ctas"><a class="btn" href="#precio" data-i="cta1">Reserva por 1 €</a><a class="btn ghost" href="#hola" data-i="cta2">Avísame gratis</a></div>
+</div></div>
+<div class="drag" id="drag"><span data-i="drag">Arrástralo para girarlo</span></div>
+</section>
+
+<section id="que" data-m="que"><div class="in">
+<p class="big" id="bigs"><span data-i="q1">Habla contigo.</span><span data-i="q2">Te avisa.</span><span data-i="q3">Cuida el coche.</span></p>
+<p class="sub" data-i="q4">Milo vive en tu salpicadero. Le hablas o pulsas su botón naranja, y él lee, contesta, apunta y avisa. Su voz sale por los altavoces del coche y su cara te dice, de reojo, si te escucha, si piensa o si hay algo importante.</p>
+</div></section>
+
+<section id="viaje" data-m="viaje"><div class="pin">
+<div class="hud"><div><small data-i="v1">Un viaje de noche con Milo</small><b id="clock">19:02</b></div><div class="spd"><b id="spd">0</b><small>km/h</small></div><div class="kmb"><b id="kmv">0</b><small data-i="km">km</small></div></div>
+<div class="in"><div class="chat" id="chat" aria-live="polite"></div></div>
+<div class="dash" aria-hidden="true"></div>
+</div></section>
+
+<section id="dentro" data-m="dentro"><div class="pin"><div class="in">
+<div class="stp"><div class="prog" id="prog"></div><ol class="steps" id="steps"></ol><p class="hov" data-i="hov">Pasa el ratón por una pieza</p></div>
+</div></div></section>
+
+<section id="hola" data-m="hola"><div class="in two">
+<div>
+<h2 data-i="hi1">Dile a Milo cómo te llamas.</h2>
+<p data-i="hi2">Te saludará en su pantalla. Sin compromiso.</p>
+<form id="hf" class="hf"><label class="sr" for="nm" data-i="hi3">Tu nombre</label><input id="nm" maxlength="14" autocomplete="given-name" placeholder="Tu nombre"><button class="btn" data-i="hi4">Saludar</button></form>
+<h2 class="mt" data-i="c1">Ocho caras. Una sola regla.</h2>
+<p data-i="c2">Milo solo se mueve cuando tiene algo que decir. El azul es lo normal, el naranja es solo para avisos y nada parpadea. Toca una cara.</p>
+<div class="faces" id="faces"></div>
+<p class="say" id="say"></p>
+</div><div></div>
+</div></section>
+
+<section id="tuyo" data-m="tuyo"><div class="in two">
+<div>
+<h2 data-i="t1">Hazlo tuyo.</h2>
+<p data-i="t2">Los accesorios se enganchan con imanes y Milo los reconoce. Ponle orejas, un gorro de lana o cambia sus cápsulas laterales.</p>
+<div class="acc" id="acc"><button data-a="orejas" aria-pressed="false" data-i="a1">Orejas</button><button data-a="gorro" aria-pressed="false" data-i="a2">Gorro</button><button data-a="capsulas" aria-pressed="true" data-i="a3">Cápsulas</button></div>
+</div><div></div>
+</div></section>
+
+<section id="con" data-m="off"><div class="in">
+<h2 data-i="f1">Funciona con lo que ya usas.</h2>
+<p data-i="f2">Se conecta a tu móvil Android por Bluetooth y a tu coche por el puerto OBD. iPhone, más adelante.</p>
+<div class="apps" id="apps"></div>
+</div></section>
+
+<section id="precio" data-m="off"><div class="in">
+<h2 data-i="p1">Reserva el tuyo hoy.</h2>
+<p data-i="p2">Quien reserva paga 119 €. Después costará 145 €.</p>
+<div class="pgrid">
+<div class="card">
+<div class="price"><b>119 €</b><s>145 €</s></div>
+<span class="save" data-i="p3">Ahorras 26 €</span>
+<ul class="ul"><li data-i="u1">Milo con base magnética y cable USB-C</li><li data-i="u2">App gratis para Android</li><li data-i="u3">Avisos de radar, velocidad y averías del coche</li><li data-i="u4">Mensajes, agenda y rutas con la voz</li></ul>
+<div class="plans">
+<div class="plan"><b data-i="pl1">Sin cuota</b><em>0 €</em><small data-i="pl1d">Caras, avisos del coche y GPS.</small></div>
+<div class="plan"><b>Copiloto</b><em data-i="pl2p">5,99 €/mes</em><small data-i="pl2d">Lee y contesta mensajes, agenda y rutas por voz.</small></div>
+<div class="plan"><b data-i="pl3">Compañero</b><em data-i="pl3p">14,99 €/mes</em><small data-i="pl3d">Además charla contigo y recuerda lo que le cuentas.</small></div>
+</div>
+<p class="note" data-i="pln">Las cuotas son opcionales y se pagan solo si las quieres.</p>
+</div>
+<div class="card" id="fcard">
+<form id="f" novalidate>
+<label for="em" data-i="fm1">Tu email</label>
+<input id="em" type="email" required autocomplete="email" placeholder="tu@email.com">
+<div class="opt">
+<label><input type="radio" name="t" value="1" checked><b data-i="o1">Reserva por 1 €</b><span data-i="o1d">119 € garantizados toda la campaña, de los primeros en recibirlo y orejas de regalo.</span></label>
+<label><input type="radio" name="t" value="0"><b data-i="o2">Avísame gratis</b><span data-i="o2d">Te escribimos el día del lanzamiento. 119 € solo las primeras 48 h.</span></label>
+</div>
+<label class="chk"><input type="checkbox" id="rg" required><span data-i="fm2">Acepto la política de privacidad y recibir emails de Milo. Puedes darte de baja cuando quieras.</span></label>
+<button class="btn" type="submit" id="go">Reservar por 1 €</button>
+<p class="note" data-i="fm4">Pago seguro con Stripe. El euro se descuenta del precio y te lo devolvemos si cambias de idea.</p>
+<p class="note err" id="err" role="alert"></p>
+</form>
+<div class="ok" id="ok" aria-live="polite"><canvas id="okf" width="240" height="240"></canvas><h3 data-i="ok1">¡Ya estás dentro!</h3><p data-i="ok2">Te hemos enviado un email para confirmar. Milo te guarda el sitio.</p>
+<div class="share"><b data-i="sh1">Cuéntaselo a alguien</b><p data-i="sh2">Comparte tu enlace con quien conduzca contigo.</p><div class="row"><input id="ref" readonly><button class="btn sm" id="cp" data-i="sh3">Copiar enlace</button></div></div></div>
+</div>
+</div>
+</div></section>
+
+<section id="ks" data-m="off"><div class="in">
+<h2 data-i="ks1">Milo llega a Kickstarter.</h2>
+<p data-i="ks2">La campaña busca 20.000 € para fabricar la primera tanda. Las reservas entran antes que nadie y con el mejor precio.</p>
+<div class="goal"><i id="goal"></i></div>
+<div class="gl"><span data-i="ks3">Meta: 20.000 €</span><span data-i="ks4">Lanzamiento: muy pronto</span></div>
+<div class="tiers">
+<div class="tier hot"><small data-i="r1">RESERVAS</small><b>119 €</b><p data-i="r1d">Milo fundador, orejas de regalo y tu nombre en el muro de fundadores.</p></div>
+<div class="tier"><small data-i="r2">CAMPAÑA</small><b>145 €</b><p data-i="r2d">Milo con base magnética y cable USB-C.</p></div>
+<div class="tier"><small data-i="r3">ACCESORIOS</small><b data-i="r3p">desde 9 €</b><p data-i="r3d">Orejas, gorros y cápsulas de colores con imán.</p></div>
+</div>
+</div></section>
+
+<section id="faq" data-m="off"><div class="in">
+<h2 data-i="fq">Preguntas</h2>
+<div id="qs"></div>
+</div></section>
+
+<section id="fin" data-m="fin"><div class="in">
+<h2 data-i="fin1">Tu próximo viaje, en compañía.</h2>
+<div class="ctas"><a class="btn" href="#precio" data-i="cta1">Reserva por 1 €</a></div>
+</div></section>
+</main>
+
+<footer><div class="in"><img src="logo-dark.svg" alt="Milo" width="70" height="36"><span data-i="ft1">Un proyecto de Hyperfocus. Hecho en España.</span>
+<nav><a href="#" data-i="ft2">Aviso legal</a><a href="#" data-i="ft3">Privacidad</a><a href="#" data-i="ft4">Cookies</a><a href="#" data-i="ft5">Contacto</a></nav></div></footer>
+<a class="sticky btn" href="#precio" id="sticky" data-i="sticky">Reserva por 1 €</a>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

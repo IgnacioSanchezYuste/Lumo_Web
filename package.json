@@ -1,0 +1,25 @@
+{
+  "name": "milo-web",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IgnacioSanchezYuste/lumo_web.git"
+  },
+  "homepage": "https://github.com/IgnacioSanchezYuste/lumo_web#readme",
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.20",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "vite": "^6.4.6"
+  },
+  "type": "module",
+  "private": true
+}
