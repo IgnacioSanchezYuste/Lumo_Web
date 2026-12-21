@@ -28,7 +28,7 @@ export function drawFace(c, S, face, t, o = {}) {
       ring(4 + 2 * Math.abs(Math.sin(t * 3)), .55); break;
     }
     case 'piensa': {
-      eyes(12, 13, -12, 8);
+      eyes(12, 13, -12, 8 * Math.sin(t * 3.5));
       for (let i = 0; i < 3; i++) { c.globalAlpha = .25 + .75 * clamp(Math.sin(t * 7 - i * 1.1)); c.beginPath(); c.arc((-10 + i * 16) * u, 28 * u, 5.5 * u, 0, 7); c.fill(); }
       c.globalAlpha = 1; break;
     }
@@ -38,6 +38,7 @@ export function drawFace(c, S, face, t, o = {}) {
       c.beginPath(); c.ellipse(9 * u, 30 * u, 13 * u, (3 + 10 * k) * u, 0, 0, 7); c.fill(); break;
     }
     case 'contento': {
+      c.translate(0, 3 * u * Math.sin(t * 4));
       c.lineWidth = 8 * u;
       c.beginPath(); c.arc(-24 * u, -8 * u, 10 * u, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
       c.beginPath(); c.arc(22 * u, -11 * u, 10 * u, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
@@ -48,6 +49,7 @@ export function drawFace(c, S, face, t, o = {}) {
       ring(12, (t % 4) < 1.2 ? .75 + .25 * Math.sin(t * 5.2) : 1); break;
     }
     case 'error': {
+      c.rotate(.05 * Math.sin(t * 4));
       pill(c, -24 * u, -12 * u, 17 * u, 24 * u); pill(c, 22 * u, -10 * u, 17 * u, 10 * u);
       c.lineWidth = 6 * u; c.beginPath(); c.moveTo(-36 * u, -36 * u); c.lineTo(-14 * u, -30 * u); c.stroke();
       c.lineWidth = 7 * u; c.beginPath(); c.moveTo(-12 * u, 30 * u);
@@ -66,6 +68,7 @@ export function drawFace(c, S, face, t, o = {}) {
       c.lineWidth = 7 * u; c.beginPath(); c.arc(8 * u, 30 * u, 9 * u, 0, 7); c.stroke(); break;
     }
     case 'saludo': {
+      c.translate(0, 2 * u * Math.sin(t * 4));
       // ojos contentos arriba y el nombre debajo
       c.lineWidth = 7 * u;
       c.beginPath(); c.arc(-22 * u, -24 * u, 9 * u, Math.PI * 1.1, Math.PI * 1.9); c.stroke();

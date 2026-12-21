@@ -1,180 +1,246 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Milo, el copiloto con cara</title>
-<meta name="description" content="Milo lee tus mensajes, contesta por ti y cuida tu coche, sin que mires una pantalla. Reserva el tuyo por 1 € antes del Kickstarter.">
-<meta name="theme-color" content="#F2F5F8">
-<meta property="og:title" content="Milo, el copiloto con cara">
-<meta property="og:description" content="Tú conduces. Milo se encarga del resto. Reserva por 1 €.">
-<meta property="og:image" content="og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
-<link rel="preload" href="milo.glb" as="fetch" crossorigin>
-</head>
-<body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<div id="tags" aria-hidden="true"></div>
-<div id="tip" aria-hidden="true"></div>
-
-<header id="top"><div class="in">
-<a href="#hero" class="brand" aria-label="Milo"><img src="logo-light.svg" alt="Milo" width="100" height="51"></a>
-<nav><a href="#viaje" data-i="n1">Cómo funciona</a><a href="#dentro" data-i="n2">Por dentro</a><a href="#todo" data-i="n5">Qué hace</a><a href="#precio" data-i="n3">Precio</a><a href="#faq" data-i="n4">Preguntas</a></nav>
-<div class="lang" role="group" aria-label="Idioma"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
-<a class="btn sm" href="#precio" data-i="cta0">Reservar</a>
-</div></header>
-
-<main>
-<section id="hero" class="scn" data-m="hero">
-<div class="in split">
-<div class="txt">
-<h1 data-i="h1">Tú conduces. Milo se encarga del resto.</h1>
-<p class="lead" data-i="h2">El copiloto con cara que lee tus mensajes, contesta por ti y cuida tu coche. Todo hablando, sin mirar una pantalla.</p>
-<div class="ctas"><a class="btn dark" href="#precio" data-i="cta1">Reserva por 1 €</a><a class="lnk" href="#viaje" data-i="cta2">Ver un viaje con Milo</a></div>
-</div>
-<div class="slot"></div>
-</div>
-<div class="board" aria-hidden="true"><i class="road"></i></div>
-</section>
-
-<section id="que" class="scn" data-m="que"><div class="in split rev">
-<div class="slot"></div>
-<div class="txt">
-<h2 data-i="q1">La voz manda.<br>La cara confirma.</h2>
-<p class="lead" data-i="q2">Milo vive en tu salpicadero. Pulsas su botón naranja, le hablas y te contesta por los altavoces del coche. Nunca te pide que lo mires: su cara solo confirma, de reojo, que te ha oído.</p>
-<dl class="three">
-<div><dt data-i="q3">Habla contigo</dt><dd data-i="q3d">Mensajes, agenda, rutas y música, con frases cortas.</dd></div>
-<div><dt data-i="q4">Te avisa</dt><dd data-i="q4d">Averías, poca autonomía y cortes de carretera.</dd></div>
-<div><dt data-i="q5">Cuida el coche</dt><dd data-i="q5d">Viajes, gastos, ITV y seguro, apuntados solos.</dd></div>
-</dl>
-</div>
-</div></section>
-
-<section id="viaje" class="scn paper" data-m="viaje"><div class="in">
-<div class="head"><h2 data-i="v1">Un viaje con Milo, tal y como suena.</h2>
-<p class="lead" data-i="v2">Primero la acción, después el detalle. Y siempre te pregunta antes de enviar nada.</p></div>
-<div class="split trip">
-<div class="stops" id="stops"><div class="line" aria-hidden="true"><i id="line"></i></div><ol id="trip"></ol></div>
-<div class="slot stick"></div>
-</div>
-<p class="note" data-i="v3">Nombres, horas y cifras son ejemplos.</p>
-</div></section>
-
-<section id="hola" class="scn" data-m="hola"><div class="in split">
-<div class="txt">
-<h2 data-i="c1">Ocho caras. Una sola regla.</h2>
-<p class="lead" data-i="c2">Milo solo se mueve cuando tiene algo que decir. El azul es lo normal, el naranja es solo para avisos y nada parpadea.</p>
-<div class="faces" id="faces"></div>
-<p class="say" id="say" aria-live="polite"></p>
-<form id="hf" class="hf"><label for="nm" data-i="hi1">¿Cómo te llamas? Milo te saluda en su pantalla.</label><div class="row"><input id="nm" maxlength="14" autocomplete="given-name" placeholder="Tu nombre"><button class="btn dark" data-i="hi4">Saludar</button></div></form>
-</div>
-<div class="slot"></div>
-</div></section>
-
-<section id="dentro" class="scn" data-m="dentro"><div class="pin"><div class="in split">
-<div class="stp"><div class="prog" id="prog"></div><ol class="steps" id="steps"></ol><p class="hov" data-i="hov">Arrástralo para girarlo. Pasa el ratón por una pieza para ver qué es.</p></div>
-<div class="slot"></div>
-</div></div></section>
-
-<section id="tuyo" class="scn paper" data-m="tuyo"><div class="in split rev">
-<div class="slot"></div>
-<div class="txt">
-<h2 data-i="t1">Hazlo tuyo.</h2>
-<p class="lead" data-i="t2">Los accesorios se enganchan con imanes, sin herramientas. Ponle orejas, un gorro de lana o quítale las cápsulas laterales.</p>
-<div class="acc" id="acc"><button data-a="orejas" aria-pressed="false" data-i="a1">Orejas</button><button data-a="gorro" aria-pressed="false" data-i="a2">Gorro</button><button data-a="capsulas" aria-pressed="true" data-i="a3">Cápsulas</button></div>
-</div>
-</div></section>
-
-<section id="vs" class="flat dark"><div class="in">
-<div class="head"><h2 data-i="vs1">¿Por qué no preguntarle al móvil?</h2>
-<p class="lead" data-i="vs2">Los asistentes del móvil son buenísimos para todo. Milo es bueno en una cosa: conducir contigo.</p></div>
-<div class="cmp" id="cmp" role="table"></div>
-<p class="note" data-i="vs5">Comparación general con los asistentes del móvil, como Gemini o Siri. Sus funciones cambian con el tiempo.</p>
-</div></section>
-
-<section id="todo" class="flat"><div class="in">
-<div class="head"><h2 data-i="ft_h">Todo lo que hace.</h2></div>
-<div class="feats" id="feats"></div>
-<h3 class="subh" data-i="f1">Funciona con lo que ya usas</h3>
-<p data-i="f2">Se conecta a tu móvil Android por Bluetooth. iPhone, más adelante.</p>
-<dl class="apps" id="apps"></dl>
-</div></section>
-
-<section id="ficha" class="flat paper"><div class="in">
-<div class="head"><h2 data-i="fi1">Cabe en la palma de la mano.</h2>
-<p class="lead" data-i="fi2">Ni una tablet ni otro soporte para el móvil. Se pega al salpicadero, se enchufa por USB-C y se quita de la base con una mano.</p></div>
-<div class="views" id="views"></div>
-<div class="spec">
-<div><h3 data-i="fi3">Ficha técnica</h3><dl id="specs"></dl></div>
-<div><h3 data-i="fi4">En la caja</h3><ul class="ul"><li data-i="b1">Milo, con sus cápsulas laterales</li><li data-i="b2">Base magnética para el salpicadero</li><li data-i="b3">Cable USB-C</li></ul>
-<p class="note" data-i="b4">Para leer los datos del coche hace falta un lector OBD Bluetooth (compatible con Veepeak).</p></div>
-</div>
-<p class="note" data-i="fi5">Imágenes del modelo 3D del prototipo. El acabado final puede variar.</p>
-</div></section>
-
-<section id="precio" class="flat"><div class="in">
-<div class="pgrid">
-<div>
-<h2 data-i="p1">Reserva el tuyo hoy.</h2>
-<div class="price"><b>119 €</b><span data-i="p2">para quien reserva. Después costará 145 €.</span></div>
-<ul class="ul"><li data-i="u1">Milo con base magnética y cable USB-C</li><li data-i="u2">App gratis para Android</li><li data-i="u3">Avisos de averías, autonomía y cortes de carretera</li></ul>
-<h3 class="subh" data-i="plh">La cuota es opcional</h3>
-<dl class="plans">
-<div><dt data-i="pl1">Sin cuota</dt><dd class="eur">0 €</dd><dd data-i="pl1d">Caras, avisos del coche y GPS.</dd></div>
-<div><dt data-i="pl2">Copiloto</dt><dd class="eur" data-i="pl2p">5,99 €/mes</dd><dd data-i="pl2d">Lee y contesta mensajes, agenda y rutas por voz.</dd></div>
-<div><dt data-i="pl3">Compañero</dt><dd class="eur" data-i="pl3p">14,99 €/mes</dd><dd data-i="pl3d">Además charla contigo y recuerda lo que le cuentas.</dd></div>
-</dl>
-</div>
-<div class="card" id="fcard">
-<form id="f" novalidate>
-<label for="em" data-i="fm1">Tu email</label>
-<input id="em" type="email" required autocomplete="email" placeholder="tu@email.com">
-<div class="opt">
-<label><input type="radio" name="t" value="1" checked><b data-i="o1">Reserva por 1 €</b><span data-i="o1d">119 € garantizados toda la campaña, de los primeros en recibirlo y orejas de regalo.</span></label>
-<label><input type="radio" name="t" value="0"><b data-i="o2">Avísame gratis</b><span data-i="o2d">Te escribimos el día del lanzamiento. 119 € solo las primeras 48 h.</span></label>
-</div>
-<label class="chk"><input type="checkbox" id="rg" required><span data-i="fm2">Acepto la política de privacidad y recibir emails de Milo. Puedes darte de baja cuando quieras.</span></label>
-<button class="btn" type="submit" id="go">Reservar por 1 €</button>
-<p class="note" data-i="fm4">Pago seguro con Stripe. El euro se descuenta del precio y te lo devolvemos si cambias de idea.</p>
-<p class="note err" id="err" role="alert"></p>
-</form>
-<div class="ok" id="ok" aria-live="polite"><canvas id="okf" width="240" height="240"></canvas><h3 data-i="ok1">¡Ya estás dentro!</h3><p data-i="ok2">Te hemos enviado un email para confirmar. Milo te guarda el sitio.</p>
-<div class="share"><b data-i="sh1">Cuéntaselo a alguien</b><p data-i="sh2">Comparte tu enlace con quien conduzca contigo.</p><div class="row"><input id="ref" readonly aria-label="Enlace"><button class="btn sm" id="cp" data-i="sh3">Copiar enlace</button></div></div></div>
-</div>
-</div>
-</div></section>
-
-<section id="ks" class="flat orange"><div class="in">
-<div class="head"><h2 data-i="ks1">Muy pronto, en Kickstarter.</h2>
-<p class="lead" data-i="ks2">La campaña busca 20.000 € para fabricar la primera tanda. Las reservas entran antes que nadie y con el mejor precio.</p></div>
-<dl class="tiers">
-<div><dt data-i="r1">Reservas</dt><dd class="eur">119 €</dd><dd data-i="r1d">Milo fundador, orejas de regalo y tu nombre en el muro de fundadores.</dd></div>
-<div><dt data-i="r2">Campaña</dt><dd class="eur">145 €</dd><dd data-i="r2d">Milo con base magnética y cable USB-C.</dd></div>
-<div><dt data-i="r3">Accesorios</dt><dd class="eur" data-i="r3p">desde 9 €</dd><dd data-i="r3d">Orejas, gorros y cápsulas de colores con imán.</dd></div>
-</dl>
-</div></section>
-
-<section id="faq" class="flat"><div class="in split">
-<h2 data-i="fq">Preguntas</h2>
-<div id="qs"></div>
-</div></section>
-
-<section id="fin" class="scn" data-m="fin"><div class="in split">
-<div class="txt">
-<h2 data-i="fin1">Tu próximo viaje, en compañía.</h2>
-<div class="ctas"><a class="btn dark" href="#precio" data-i="cta1">Reserva por 1 €</a></div>
-</div>
-<div class="slot"></div>
-</div>
-<div class="board" aria-hidden="true"><i class="road"></i></div>
-</section>
-</main>
-
-<footer><div class="in"><img src="logo-dark.svg" alt="Milo" width="70" height="36"><span data-i="ft1">Un proyecto de Hyperfocus. Hecho en España.</span>
-<nav><a href="#" data-i="ft2">Aviso legal</a><a href="#" data-i="ft3">Privacidad</a><a href="#" data-i="ft4">Cookies</a><a href="#" data-i="ft5">Contacto</a></nav></div></footer>
-<script type="module" src="/src/main.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Milo y Milo Portátil · Tú conduces. Milo va contigo.</title>
+    <meta
+      name="description"
+      content="Reserva Milo o Milo Portátil por 1 € por unidad. Precio final pendiente. La reserva no activa una suscripción."
+    />
+    <meta property="og:title" content="Milo y Milo Portátil · Tú conduces. Milo va contigo." />
+    <meta
+      property="og:description"
+      content="Reserva por 1 € por unidad. Precio final pendiente. La reserva no activa una suscripción."
+    />
+    <meta property="og:image" content="og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <a href="#hero"><img width="92" height="47" src="logo-light.svg" alt="Milo" /></a>
+          <a id="dock" href="#hola"
+            ><img alt="" width="50" height="64" /><canvas aria-hidden="true"></canvas
+          ></a>
+        </div>
+        <nav>
+          <a href="#viaje" data-en="The trip">El viaje</a><a href="#app" data-en="The app">La app</a
+          ><a href="#dentro" data-en="Inside">Por dentro</a><a href="#ficha" data-en="Size">Medidas</a
+          ><a href="#planes" data-en="Plans">Planes</a><a href="#faq" data-en="FAQ">Preguntas</a>
+        </nav>
+        <div class="lang">
+          <button lang="es" aria-label="Español" data-lang="es">ES</button
+          ><button lang="en" aria-label="English" data-lang="en">EN</button>
+        </div>
+        <a class="cta" href="#precio" data-en="Reserve for €1">Reservar por 1 €</a>
+      </div>
+    </header>
+    <main>
+      <section id="hero">
+        <div class="wrap hero">
+          <div class="intro">
+            <b class="eyebrow" data-en="You drive. Milo rides with you.">Tú conduces. Milo va contigo.</b>
+            <h1>
+              <span data-en="Two Milos.">Dos Milos.</span>
+              <span data-en="Which one’s yours?">¿Cuál va contigo?</span>
+            </h1>
+            <p
+              data-en="Press the orange button and ask for directions. You can also reply to supported messages by voice once you confirm what to send."
+            >
+              Pulsa el botón naranja y pide una ruta. También puedes responder por voz a mensajes compatibles
+              tras confirmar el envío.
+            </p>
+          </div>
+          <div class="pair">
+            <button data-model="milo" aria-pressed="true">
+              <span class="slot"
+                ><img
+                  fetchpriority="high"
+                  src="vistas/milo-frente.webp"
+                  width="720"
+                  height="960"
+                  alt="" /><canvas aria-hidden="true"></canvas></span
+              ><strong>Milo</strong>
+            </button>
+            <button data-model="portatil" aria-pressed="false">
+              <span class="slot"
+                ><img
+                  fetchpriority="high"
+                  src="vistas/portatil-frente.webp"
+                  width="720"
+                  height="960"
+                  alt="" /><canvas aria-hidden="true"></canvas></span
+              ><strong data-en="Milo Portable">Milo Portátil</strong
+              ><small data-en="Base included">Base incluida</small>
+            </button>
+          </div>
+          <div class="action">
+            <div class="actions">
+              <a href="#precio" class="cta" data-en="Reserve for €1">Reservar por 1 €</a
+              ><a href="#viaje" data-en="Take a trip with Milo ↓">Ver un viaje con Milo ↓</a>
+            </div>
+            <p
+              class="terms"
+              data-en="Today you pay €1 per unit. The final device price is still pending. Reserving does not start a subscription."
+            >
+              Hoy pagas 1 € por unidad. El precio final del dispositivo está pendiente. La reserva no activa
+              una suscripción.
+            </p>
+          </div>
+          <div class="pitch"><b id="pitch"></b><span>Android 12+　·　Bluetooth　·　USB-C</span></div>
+        </div>
+      </section>
+      <section class="wrap block" id="viaje">
+        <b class="eyebrow" data-en="Sample trip">Viaje de ejemplo</b>
+        <h2 data-en="On the way to work">De camino al trabajo</h2>
+        <div class="split journey">
+          <ol id="trip"></ol>
+          <div class="sticky">
+            <div class="switch"></div>
+            <div class="slot" id="road"></div>
+          </div>
+        </div>
+      </section>
+      <section id="app" class="night">
+        <div class="wrap split block">
+          <div>
+            <b class="eyebrow" data-en="The Milo app">La app de Milo</b>
+            <h2 data-en="The trip ends on your phone.">El viaje termina en tu móvil.</h2>
+            <h3 data-en="For you">Para ti</h3>
+            <p
+              data-en="Open your trip history and choose a drive to see the route, distance and duration. Each Milo is linked to just one car."
+            >
+              Abre el historial y elige un viaje para ver la ruta, la distancia y el tiempo al volante. Cada
+              Milo se vincula a un solo coche.
+            </p>
+            <h3 data-en="For families">En familia</h3>
+            <p
+              data-en="The admin organises the group and invites people with a code. Drivers use Milo. Viewers can see the cars on the map, trips and alerts."
+            >
+              Quien administra organiza el grupo e invita por código. Quien conduce usa Milo. Quien solo
+              consulta ve los coches en el mapa, los viajes y los avisos.
+            </p>
+            <div id="media" class="choices"></div>
+            <p class="terms" data-en="Demo account · Simulated data · App shown in Spanish">
+              Cuenta Demo · datos simulados
+            </p>
+          </div>
+          <figure>
+            <div id="screen"></div>
+            <figcaption aria-live="polite"></figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="hola" class="wrap block split">
+        <div>
+          <b class="eyebrow" data-en="Expressions">Expresiones</b>
+          <h2 data-en="Say hello to Milo.">Dile hola a Milo.</h2>
+          <div class="switch"></div>
+          <div class="choices" id="faces"></div>
+          <label for="name" data-en="Your name on the screen, only on this page"
+            >Tu nombre en la pantalla, solo en esta página</label
+          >
+          <div class="greeting">
+            <input id="name" maxlength="12" autocomplete="off" />
+            <button id="sayHi" data-en="Say hi">Saludar</button>
+          </div>
+          <div id="reply" aria-live="polite"></div>
+          <div class="choices" id="extras"></div>
+        </div>
+        <div class="portrait">
+          <div class="slot" id="hello"></div>
+          <div class="controls">
+            <button data-tilt="-1">↑</button><button data-tilt="1">↓</button>
+            <button data-reset="hello" data-en="Reset view">Centrar</button>
+          </div>
+        </div>
+      </section>
+      <section id="dentro">
+        <div class="pin">
+          <div class="wrap split">
+            <div class="guide">
+              <b class="eyebrow" data-en="Inside · Prototype">Por dentro · Prototipo</b>
+              <div class="switch"></div>
+              <progress max="1" value="0" aria-label="Despiece"></progress>
+              <div aria-live="polite" id="step"></div>
+              <div class="controls">
+                <button id="prev">←</button><button id="next">→</button><button id="rotate">↻</button
+                ><button data-tilt="-1">↑</button><button data-tilt="1">↓</button>
+                <button data-reset="exploded" data-en="Reset view">Centrar</button>
+              </div>
+            </div>
+            <div class="slot" id="exploded"></div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="ficha">
+        <div class="switch"></div>
+        <h2 id="specTitle"></h2>
+        <p data-en="Prototype dimensions in millimetres, mounted on the base.">
+          Medidas del prototipo en milímetros, montado sobre la base.
+        </p>
+        <div id="views"></div>
+        <dl id="metrics"></dl>
+        <div class="split">
+          <div>
+            <h3 data-en="Prototype details">Ficha del prototipo</h3>
+            <p id="spec"></p>
+          </div>
+          <div>
+            <h3 data-en="What you need">Qué necesitas</h3>
+            <p
+              data-en="Android 12 or later, Bluetooth and USB-C power. Online services use mobile data or Wi-Fi. Audio output depends on your phone and car settings."
+            >
+              Android 12 o superior, Bluetooth y alimentación USB-C. Los servicios en línea necesitan datos o
+              wifi. El audio depende de la configuración del móvil y del coche.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="precio" class="paper">
+        <div class="wrap block split">
+          <div>
+            <b class="eyebrow" data-en="One payment">Un único pago</b>
+            <h2 data-en="How many Milos?">¿Cuántos Milos?</h2>
+            <p
+              data-en="Today you pay €1 per unit. The final device price is still pending. Reserving does not start a subscription."
+            >
+              Hoy pagas 1 € por unidad. El precio final del dispositivo está pendiente. La reserva no activa
+              una suscripción.
+            </p>
+          </div>
+          <form id="cart">
+            <div id="rows"></div>
+            <output aria-live="polite"></output><button type="submit" class="cta" disabled></button>
+            <div id="status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+      <section id="planes" class="wrap block">
+        <h2 data-en="Planned app subscriptions">Planes previstos de la app</h2>
+        <p data-en="Monthly prices, separate from today’s reservation.">
+          Cuotas mensuales independientes de la reserva de hoy.
+        </p>
+        <div id="plans"></div>
+      </section>
+      <section class="wrap block split" id="faq">
+        <div>
+          <h2 data-en="Questions">Preguntas</h2>
+          <a href="#precio" class="cta" data-en="Reserve for €1">Reservar por 1 €</a>
+        </div>
+        <div id="questions"></div>
+      </section>
+    </main>
+    <footer class="night">
+      <div class="wrap bar">
+        <img src="logo-dark.svg" width="84" height="43" alt="Milo" />
+        <div id="links"></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

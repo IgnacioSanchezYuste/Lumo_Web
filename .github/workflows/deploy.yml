@@ -22,8 +22,11 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_BREVO_FORM_URL: ${{ vars.VITE_BREVO_FORM_URL }}
-          VITE_STRIPE_LINK: ${{ vars.VITE_STRIPE_LINK }}
+          VITE_LEGAL_URL: ${{ vars.VITE_LEGAL_URL }}
+          VITE_PRIVACY_URL: ${{ vars.VITE_PRIVACY_URL }}
+          VITE_COOKIES_URL: ${{ vars.VITE_COOKIES_URL }}
+          VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
+          VITE_TERMS_URL: ${{ vars.VITE_TERMS_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
