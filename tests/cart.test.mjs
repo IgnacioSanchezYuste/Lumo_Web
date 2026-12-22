@@ -9,9 +9,11 @@ test('suggestion, edits, mixed totals and return', () => {
   assert.deepEqual(c.items, { milo: 0, portatil: 1 })
   for (const [m, p, n] of [
     [1, 0, 1],
-    [0, 1, 1],
-    [1, 1, 2],
-    [2, 1, 3],
+    [0, 1, 2],
+    [1, 1, 3],
+    [2, 1, 4],
+    [1, 3, 7],
+    [99, 99, 297],
     [0, 0, 0],
   ]) {
     c.set('milo', m)
@@ -19,6 +21,7 @@ test('suggestion, edits, mixed totals and return', () => {
     c.select('milo')
     assert.equal(c.total, n)
     assert.deepEqual(cart(c.items).items, { milo: m, portatil: p })
+    assert.equal(cart(c.items).total, n)
   }
 })
 test('invalid inputs never change quantities', () => {
@@ -62,6 +65,7 @@ test('return URL cannot attest payment', () => {
 })
 test('links and anchors', async () => {
   const html = await readFile('index.html', 'utf8')
+  assert.match(html, /href="#app"[^>]*>Ver la app/)
   for (const [, anchor] of html.matchAll(/href="#([^"]*)"/g)) {
     assert.ok(anchor && html.includes('id="' + anchor + '"'))
   }

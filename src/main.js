@@ -1,20 +1,8 @@
-import { controls, companion } from './motion.js'
+import { mountShowcase } from './showcase.js'
+import { controls } from './motion.js'
 import { renderDimensions } from './dimensions.js'
 import { drawFace } from './faces.js'
-import {
-  names,
-  pitch,
-  trip,
-  media,
-  faces,
-  responses,
-  extras,
-  specs,
-  steps,
-  stepAt,
-  plans,
-  faq,
-} from './content.js'
+import { names, pitch, trip, faces, responses, extras, specs, steps, stepAt, plans, faq } from './content.js'
 import { mountCart, publicLink, models } from './reservation.js'
 
 const $ = (q) => document.querySelector(q),
@@ -22,8 +10,7 @@ const $ = (q) => document.querySelector(q),
 let lang = 'es',
   id = 'milo',
   face = 'base',
-  accessory = 'none',
-  current = 0
+  accessory = 'none'
 try {
   lang = localStorage.getItem('milo.lang') === 'en' ? 'en' : 'es'
 } catch {}
@@ -57,32 +44,14 @@ for (const el of all('.slot[id]')) {
   el.tabIndex = 0
 }
 const motion = controls(all('.slot'), schedule, reduced)
-const follow = companion($('#dock'), all('.slot[id]'), schedule, reduced)
+const showcase = mountShowcase(t)
 options('#faces', faces, 'face')
 for (const b of all('[data-face]'))
   b.innerHTML = '<canvas aria-hidden="true" width="116" height="116"></canvas><span></span>'
 
 options('#extras', extras, 'extra')
-options('#media', Object.fromEntries(media), 'media')
 $('#trip').innerHTML = trip.map(([time]) => '<li><time>' + time + '</time><h3></h3><p></p></li>').join('')
 $('#questions').innerHTML = faq.map(() => '<details><summary></summary><p></p></details>').join('')
-function showMedia(index) {
-  current = index
-  const [file, , caption] = media[index]
-  const screen = $('#screen')
-  if (screen.dataset.file !== file) {
-    screen.dataset.file = file
-    screen.innerHTML =
-      file === 'mapa'
-        ? '<video width="540" height="1110" poster="./app/ambos.webp" controls playsinline preload="none" src="./app/mapa.mp4"></video>'
-        : '<img loading="lazy" width="720" height="1480" src="./app/' + file + '.webp" alt="">'
-  }
-  const el = screen.firstChild
-  if (file === 'mapa') el.setAttribute('aria-label', t(caption))
-  else el.alt = t(caption)
-  $('figcaption').textContent = t(caption)
-  all('[data-media]').forEach((b, i) => pressed(b, i === index))
-}
 function select(model) {
   id = model
   reservation.select(id)
@@ -93,7 +62,6 @@ function select(model) {
   $('#pitch').textContent = t(pitch[id])
   renderDimensions(id, t)
   $('#spec').textContent = t(specs[id])
-  $('#dock').setAttribute('aria-label', t(['Saludar a ', 'Say hello to ']) + t(names[id]))
   $('#extras').hidden = id !== 'milo' || !$('#hello').classList.contains('ready')
   const end = $('#trip li:last-child p')
   const endings = [
@@ -132,8 +100,8 @@ function language(value) {
   $('meta[property="og:title"]').content = document.title
   for (const el of all('meta[name=description],meta[property="og:description"]'))
     el.content = t([
-      'Reserva por 1 € por unidad. Precio final pendiente. La reserva no activa una suscripción.',
-      'Reserve for €1 per unit. Final price pending. No subscription starts with your reservation.',
+      'Reserva de Milo por 1 € y de Milo Portátil por 2 €. Precio final pendiente. La reserva no activa un plan.',
+      'Milo reservations cost €1 and Milo Portable reservations cost €2. Final prices pending. Reserving does not start an app plan.',
     ])
   for (const el of all('[data-en]')) {
     el.dataset.es ??= el.textContent
@@ -143,14 +111,11 @@ function language(value) {
   for (const [selector, labels] of Object.entries({
     '#prev': ['Paso anterior', 'Previous step'],
     '#next': ['Paso siguiente', 'Next step'],
-    '#rotate': ['Girar', 'Rotate'],
     progress: ['Despiece', 'Exploded view'],
     '.slot[id]': [
       'Gira con las cuatro flechas. Inicio para centrar.',
       'Rotate with the arrow keys. Press Home to reset.',
     ],
-    '[data-tilt="-1"]': ['Ver desde abajo', 'View from below'],
-    '[data-tilt="1"]': ['Ver desde arriba', 'View from above'],
   })) {
     for (const el of all(selector)) el.setAttribute('aria-label', t(labels))
   }
@@ -160,15 +125,14 @@ function language(value) {
   })
   all('[data-face]').forEach((b) => (b.querySelector('span').textContent = t(faces[b.dataset.face])))
   all('[data-extra]').forEach((b) => (b.textContent = t(extras[b.dataset.extra])))
-  all('[data-media]').forEach((b, i) => (b.textContent = t(media[i][1])))
-  showMedia(current)
+  showcase.translate()
   $('#plans').innerHTML = plans
     .map(
       ([title, desc, price]) =>
         '<div><h3>' + t(title) + '</h3><span>' + t(desc) + '</span><b>' + t(price) + '</b></div>',
     )
     .join('')
-  all('details').forEach((el, i) => {
+  all('#questions details').forEach((el, i) => {
     el.querySelector('summary').textContent = t(faq[i][0])
     el.querySelector('p').textContent = t(faq[i][1])
   })
@@ -213,10 +177,6 @@ document.addEventListener('click', (e) => {
     reactionUntil = performance.now() + 900
   }
   if (button.id === 'sayHi') greet()
-  if (d.tilt || d.reset)
-    motion.adjust(button.closest('#hola') ? $('#hello') : $('#exploded'), d.tilt || 'reset')
-  if (d.media) showMedia(media.findIndex(([file]) => file === d.media))
-  if (button.id === 'rotate') motion.adjust($('#exploded'), 'rotate')
   if (button.id === 'next' || button.id === 'prev') move(button.id === 'next' ? 1 : -1)
   schedule()
 })
@@ -369,9 +329,6 @@ function paint(now = performance.now()) {
     { id, inside: true, progress: p, face: p > 0.9 ? 'contento' : p > 0.62 ? 'sorpresa' : 'base' },
     p > 0.37 && p < 0.94 ? 'abierto' : 'montado',
   )
-  const dock = $('#dock')
-  paintSlot(dock, { id, accessory: outfit, face: 'base', docked: true }, 'montado')
-  follow($('.pair [data-model=' + id + '] .slot'), now)
   if (animate && (portraitVisible || smallVisible)) tick = setTimeout(schedule, 55)
   else if (text || expression !== face)
     tick = setTimeout(schedule, Math.max(1, Math.max(greetingUntil, reactionUntil) - now + 1))
@@ -387,7 +344,7 @@ if (!navigator.connection?.saveData && window.WebGL2RenderingContext) {
     .then(async (module) => {
       stage = module.createStage(() => {
         stage = null
-        all('.slot canvas,#dock canvas').forEach((canvas) => {
+        all('.slot canvas').forEach((canvas) => {
           delete canvas.dataset.key
           canvas.parentNode.classList.remove('ready')
         })

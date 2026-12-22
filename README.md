@@ -27,12 +27,13 @@ El directorio opcional de capturas queda fuera de Git y del sitio. El script sir
 
 - `index.html` contiene la portada, las secciones y los textos estáticos con traducción en `data-en`. `src/content.js` contiene los pares ES/EN dinámicos. `src/main.js` mantiene la selección, el idioma, el viaje, la galería y el desplazamiento. `src/style.css` contiene las fuentes locales y las adaptaciones móviles.
 - `src/reservation.js` gestiona el pedido. El selector sugiere una unidad hasta la primera edición. Las cantidades editadas y el modelo sugerido se guardan en sessionStorage de la pestaña. El idioma se conserva en localStorage. El saludo solo se dibuja en el navegador.
-- `public/app/` contiene capturas recortadas de la cuenta Demo con datos simulados y un MP4 H.264 sin audio bajo demanda. La ficha queda en pantalla al final para permitir su lectura. Hay tres vistas en la galería. Inicio e historial están disponibles como material de reserva. No hay grabación del acceso a la cuenta. Las capturas son de la interfaz española también al cambiar de idioma.
-- La vista previa social usa `public/og.jpg` y el HTML inicial en español. Los metadatos cambian al seleccionar inglés en el navegador. Los robots que no ejecutan JS reciben el español. Validar la URL absoluta de la imagen social cuando se confirme el dominio.
+- `src/showcase.js` contiene las categorías de la demo, los ejemplos interactivos y el visor. En `public/app/` hay cinco capturas de la cuenta Demo (datos ficticios, interfaz española) y un montaje sin sonido que se solicita al pulsar el botón del vídeo. Los ejemplos de conversación, familia y carácter están identificados como simulaciones y no envían nada. El vídeo se puede sustituir conservando el nombre `demo.mp4` y actualizando su duración en `index.html` y los subtítulos en inglés en `public/app/demo-en.vtt`.
+- En `#historia`, `aria-current="step"` identifica el hito en curso. Los hitos posteriores son objetivos, sin fecha de entrega. Texto y fotografía del equipo de [Hyperfocus](https://hyperfocus.es/sobre-nosotros).
+- La vista previa social usa `public/og.jpg` y el HTML inicial en español. Los metadatos cambian al seleccionar inglés en el navegador. Los robots que no ejecutan JS reciben el español. La imagen social apunta a GitHub Pages. Actualizar su URL absoluta en `index.html` al cambiar de dominio.
 
 ## Prototipos
 
-El modelo elegido se desplaza entre la portada, el viaje, el saludo y el despiece. En el resto del recorrido se coloca junto al logo y enlaza al saludo. `src/motion.js` controla el movimiento, el giro y la mirada. Arrastra en horizontal para completar vueltas y en vertical con el ratón para inclinar. En móvil se puede inclinar con los botones del saludo y del despiece sin interferir con el desplazamiento de la página. Con el teclado, usa las cuatro flechas y la tecla Inicio para centrar. El movimiento reducido elimina la inercia, la transición entre secciones y la animación automática de las caras.
+Cada visor permanece en su sección. Arrastra en horizontal para girar y en vertical con el ratón para inclinar. Con el teclado, usa las cuatro flechas y la tecla Inicio para centrar. El movimiento reducido elimina la inercia y la animación automática de las caras. En el despiece, Anterior y Siguiente cambian de paso.
 
 La sección `#ficha` usa vistas ortográficas del conjunto montado. `src/dimensions.js` coloca las cotas nominales de cada prototipo en un cuadro de 124 mm con el suelo a 42 mm por debajo del centro. El ancho de 58 mm corresponde al cuerpo sin cápsulas. La altura incluye la base y el botón. El perfil acota el fondo de la base y la tabla indica el fondo del cuerpo. Al cambiar de CAD hay que revisar las cotas y regenerar las vistas.
 
@@ -50,17 +51,8 @@ El progreso se calcula desde la posición de la sección. Hasta el 8 % se ve mon
 
 ## Reserva y puesta en servicio
 
-En desarrollo se puede poner `VITE_RESERVATION_MOCK=success` o `error` en .env.local y reiniciar Vite. El simulador intercepta la navegación, no llama a ninguna API y no indica que se haya pagado. Vacío mantiene el botón desactivado. No hay Brevo, lista gratuita, referidos ni envío de EMAIL, FIRSTNAME, TIPO, REF, REF_DE o LOCALE. Ninguna clave privada debe ir en VITE_*.
+Las reservas cuestan **1 € por Milo y 2 € por Milo Portátil** (base incluida). Son importes por unidad independientes del precio final y de los planes de la app. El desglose y el total se calculan en `src/reservation.js`. Al cambiar los importes, revisar también el texto estático, metadatos, preguntas frecuentes, precios del servidor y pruebas.
 
-Contrato **propuesto**, todavía sin servicio conectado. Crear un endpoint específico, por ejemplo `POST /reservas/checkout`, separado del Checkout autenticado de suscripciones. El cuerpo JSON para dos Milos y un Portátil sería
+En desarrollo, poner `VITE_RESERVATION_MOCK=success` o `error` en `.env.local` y reiniciar Vite. El simulador intercepta la navegación y no llama a ninguna API. El botón permanece desactivado en la compilación pública.
 
-```json
-{"quantities":{"milo":2,"portatil":1},"locale":"es"}
-```
-
-1. El servidor valida las claves del catálogo, el idioma es/en, las cantidades enteras no negativas y la suma positiva. El límite provisional del navegador es 99 por modelo. Acordar y aplicar los límites definitivos también en servidor.
-2. Asociar una clave de idempotencia a cada intento de pedido y reutilizarla al reintentar el mismo intento. Guardar identificador, desglose y estado antes de abrir Checkout. Calcular el importe en servidor. Crear una sesión Stripe en modo payment con un precio único de 100 céntimos EUR por modelo y solo las líneas positivas. El ejemplo suma 300 céntimos. La base está incluida. Stripe recoge el correo una sola vez.
-3. Responder con JSON `{ "url": "…" }` de la sesión HTTPS. Conectar el adaptador de `checkout` y validar el origen de Stripe. Mantener sus parámetros sin añadir nombre ni correo. Gestionar errores HTTP y tiempos de espera y permitir reintentos. Volver a la landing de la subruta con `?reserva=cancel#precio` o `?reserva=ok#precio`. Ninguna URL acredita el cobro.
-4. Reconciliar mediante eventos firmados en servidor, deduplicar eventos y comprobar sesión, moneda, líneas, importe y estado efectivo del pago. Nunca reconstruir las cantidades a partir del total. Sin verificación de servidor, remitir al justificante de Stripe.
-
-Antes de habilitar dinero real faltan el servicio, los dos precios y el destino del pago único probados, la conciliación, las condiciones aprobadas de reserva, identidad y contacto del responsable, privacidad y destinos de aviso legal, privacidad, cookies, contacto y condiciones. Configurar las cinco URL HTTPS de .env.example como variables de compilación. Se omiten los enlaces sin destino válido. Añadirlos por sí solo no activa pagos. El precio final de ambos dispositivos permanece pendiente. Los planes mensuales previstos se muestran por separado y no se contratan aquí.
+Ver [Stripe, pruebas y despliegue](docs/produccion.md) para el contrato propuesto, la configuración de GitHub Pages, la verificación en el servidor y la apertura de los cobros.

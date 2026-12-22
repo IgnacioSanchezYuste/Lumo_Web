@@ -1,4 +1,6 @@
-export const models = ['milo', 'portatil']
+// Euros por unidad. El servidor deberá calcular el importe de forma independiente.
+export const prices = { milo: 1, portatil: 2 }
+export const models = Object.keys(prices)
 export const max = 99
 export function quantity(value) {
   return /^(0|[1-9]\d?)$/.test(String(value)) ? Number(value) : null
@@ -18,7 +20,7 @@ export function cart(saved) {
       return true
     },
     get total() {
-      return items.milo + items.portatil
+      return models.reduce((total, id) => total + prices[id] * items[id], 0)
     },
     get edited() {
       return edited
@@ -67,8 +69,8 @@ const messages = {
     'Check your Stripe receipt. This page cannot verify payment.',
   ],
   off: [
-    'Las reservas aún no están habilitadas. Puedes preparar tu pedido sin pagar.',
-    'Reservations are not open yet. You can prepare your order without paying.',
+    'Puedes calcular el importe. Aún no se guarda ninguna reserva ni se realiza ningún cobro.',
+    'You can check the total. No reservation is placed and no payment is taken yet.',
   ],
   error: ['No se pudo abrir el pago. Vuelve a intentarlo.', 'Could not open checkout. Please try again.'],
   invalid: ['Usa un número entero de 0 a 99.', 'Enter a whole number from 0 to 99.'],
@@ -105,16 +107,31 @@ export function mountCart(names, t) {
       state = 'test'
     },
   )
+  const money = (n) => t([n + ' €', '€' + n])
+  const descriptions = {
+    milo: ['Se queda en el salpicadero.', 'Stays on your dashboard.'],
+    portatil: ['Te lo llevas. La base se queda.', 'Take Milo with you. Leave the base.'],
+  }
   const rows = models.map((id) => {
     const row = document.createElement('div')
     row.className = 'row'
-    row.innerHTML =
-      '<label for="' +
-      id +
-      '"></label><button type="button">−</button><input id="' +
-      id +
-      '" inputmode="numeric" autocomplete="off"><button type="button">+</button>'
+    row.dataset.product = id
+    row.innerHTML = `
+      <div class="product-art">
+        <img src="./vistas/${id}-frente.webp" width="720" height="960" loading="lazy" alt="">
+      </div>
+      <label for="${id}"></label>
+      <span class="product-detail"></span>
+      <b class="unit-price"></b>
+      <div class="quantity">
+        <button type="button">−</button>
+        <input id="${id}" inputmode="numeric" autocomplete="off">
+        <button type="button">+</button>
+      </div>`
     form.querySelector('#rows').append(row)
+    const line = document.createElement('div')
+    line.innerHTML = '<span></span><b></b>'
+    form.querySelector('#breakdown').append(line)
     const input = row.querySelector('input'),
       [minus, plus] = row.querySelectorAll('button')
     function set(value) {
@@ -129,25 +146,34 @@ export function mountCart(names, t) {
     input.onfocus = () => input.select()
     minus.onclick = () => set(order.items[id] - 1)
     plus.onclick = () => set(order.items[id] + 1)
-    return { id, input, minus, plus, label: row.querySelector('label') }
+    return { id, row, line, input, minus, plus }
   })
   function render() {
-    for (const { id, input, minus, plus, label } of rows) {
+    for (const { id, row, line, input, minus, plus } of rows) {
       const name = t(names[id])
-      label.textContent = name + (id === 'portatil' ? t([' · base incluida', ' · base included']) : '')
-      input.value = order.items[id]
+      const count = order.items[id]
+      row.classList.toggle('selected', count > 0)
+      row.querySelector('label').textContent = name
+      row.querySelector('.product-detail').textContent = t(descriptions[id])
+      row.querySelector('.unit-price').textContent = money(prices[id]) + t([' por unidad', ' per unit'])
+      line.firstElementChild.textContent = count + ' × ' + name
+      line.lastElementChild.textContent = money(count * prices[id])
+      input.value = count
       input.disabled = busy
       minus.disabled = busy || !order.items[id]
       plus.disabled = busy || order.items[id] >= max
       minus.setAttribute('aria-label', t(['Quitar ', 'Remove ']) + name)
       plus.setAttribute('aria-label', t(['Añadir ', 'Add ']) + name)
     }
-    const n = order.total,
-      amount = t([n + ' €', '€' + n])
-    form.querySelector('output').textContent = t(['Total de hoy · ', 'Today’s total · ']) + amount
+    const amount = money(order.total)
+    const total = form.querySelector('output')
+    total.textContent = t(['Reserva', 'Reservation'])
+    total.append(Object.assign(document.createElement('b'), { textContent: amount }))
     const button = form.querySelector('[type=submit]')
-    button.disabled = busy || !n || !mock
-    button.textContent = t(['Reservar por ', 'Reserve for ']) + amount
+    button.disabled = busy || !order.total || !mock
+    button.textContent = mock
+      ? t(['Simular reserva de ', 'Simulate reservation for ']) + amount
+      : t(['Reservas aún cerradas', 'Reservations not open yet'])
     form.querySelector('#status').textContent = [returning, state, !mock ? 'off' : state ? '' : 'test']
       .filter(Boolean)
       .map((k) => t(messages[k]))
@@ -170,7 +196,7 @@ export function mountCart(names, t) {
   }
   if (returning) requestAnimationFrame(() => form.scrollIntoView({ block: 'center' }))
   return {
-    initial: returning && models.includes(suggestion) ? suggestion : 'milo',
+    initial: models.includes(suggestion) ? suggestion : 'milo',
     select(id) {
       order.select(id)
       try {

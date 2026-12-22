@@ -41,27 +41,6 @@ export const trip = [
     ],
   ],
 ]
-export const media = [
-  ['ambos', ['Mapa', 'Map'], ['El Golf y La Furgo en Madrid.', 'El Golf and La Furgo in Madrid.']],
-  [
-    'detalle',
-    ['Viaje', 'Trip'],
-    ['Un recorrido de 14,1 km en 23 minutos.', 'A 14.1 km drive in 23 minutes.'],
-  ],
-  [
-    'ficha',
-    ['El Golf', 'El Golf'],
-    [
-      'Velocidad, revoluciones, combustible y temperatura del motor.',
-      'Speed, RPM, fuel level and engine temperature.',
-    ],
-  ],
-  [
-    'mapa',
-    ['Ver vídeo', 'Watch video'],
-    ['Del mapa a los datos de El Golf en la app.', 'From the map to El Golf’s live readings in the app.'],
-  ],
-]
 export const faces = {
   base: ['Hola', 'Hello'],
   escucha: ['Escucho', 'Listening'],
@@ -189,10 +168,10 @@ export const plans = [
 ]
 export const faq = [
   [
-    ['¿Qué pago hoy?', 'What do I pay today?'],
+    ['¿Cuánto cuesta reservar?', 'How much is a reservation?'],
     [
-      '1 € por cada Milo en un solo pago. La base del Portátil está incluida. La reserva no activa un plan de la app.',
-      '€1 per device in a single payment. The Portable base is included. Reserving does not activate an app plan.',
+      'Cuando abramos las reservas, serán 1 € por cada Milo y 2 € por cada Milo Portátil con base. Es un pago único. La reserva no activa un plan de la app.',
+      'When reservations open, each Milo will cost €1 to reserve and each Milo Portable with a base will cost €2. It’s a one-time payment and doesn’t start an app subscription.',
     ],
   ],
   [
@@ -200,6 +179,13 @@ export const faq = [
     [
       'El precio final del dispositivo y la fecha de anuncio están pendientes.',
       'The final device price and announcement date are still pending.',
+    ],
+  ],
+  [
+    ['¿Cuándo saldrá en Kickstarter?', 'When will Milo launch on Kickstarter?'],
+    [
+      'Queremos probar ambos prototipos en el coche antes de lanzar la campaña. Aún no hemos fijado una fecha.',
+      'We want to test both prototypes in the car before launching the campaign. We haven’t set a date yet.',
     ],
   ],
   [

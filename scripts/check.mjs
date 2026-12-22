@@ -8,7 +8,10 @@ const dir = process.argv[2]
 if (dir) await mkdir(dir, { recursive: true })
 const server = await preview({ base: '/milo/', preview: { port: 4188, host: '127.0.0.1' } })
 const url = server.resolvedUrls.local[0]
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: ['--enable-unsafe-swiftshader'],
+})
 const issues = []
 function monitor(page) {
   page.on('pageerror', (e) => issues.push(e.message))
@@ -37,7 +40,7 @@ try {
   await click('#hero [data-model=milo]')
   await p.keyboard.press('Tab')
   assert.ok(await p.evaluate(() => document.activeElement.matches(':focus-visible')))
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await p.setViewportSize({ width, height: width < 700 ? 844 : 900 })
     for (const lang of ['en', 'es']) {
       await click('[data-lang=' + lang + ']')
@@ -59,10 +62,11 @@ try {
     for (const model of ['portatil', 'milo']) {
       await visit('#hero')
       await click('.pair [data-model=' + model + ']')
-      assert.equal(await p.locator('#dock canvas').isVisible(), false)
+      assert.equal(await p.locator('#dock,#flight,[data-tilt],[data-reset],#rotate').count(), 0)
       await visit('#app')
-      assert.equal(await p.locator('#dock canvas').isVisible(), true)
-      assert.equal((await pose('#dock')).id, model)
+      assert.equal(await p.locator('header canvas').count(), 0)
+      assert.equal(await p.locator('.pair .ready canvas:visible').count(), 2)
+      if (dir) await p.screenshot({ path: join(dir, width + '-app.png') })
       await visit('#hola')
       assert.equal(await p.locator('#hello canvas').isVisible(), true)
       await click('[data-face=piensa]')
@@ -71,10 +75,11 @@ try {
       assert.equal(before.face, 'piensa')
       await p.waitForTimeout(350)
       assert.ok((await pose('#hello')).time > before.time)
-      await click('#hola [data-tilt="-1"]')
+      await p.focus('#hello')
+      await p.keyboard.press('ArrowUp')
       await p.waitForTimeout(150)
       assert.ok((await pose('#hello')).pitch < -0.25)
-      await click('[data-reset=hello]')
+      await p.locator('#hello').press('Home')
       if (width === 1440) {
         const box = await p.locator('#hello').boundingBox()
         await p.mouse.move(box.x + 50, box.y + 130)
@@ -84,18 +89,22 @@ try {
         await p.waitForTimeout(200)
         const dragged = await pose('#hello')
         assert.ok(dragged.turn > Math.PI * 2 && dragged.pitch > 0.5)
-        await click('[data-reset=hello]')
+        await p.locator('#hello').press('Home')
       }
       if (dir) await p.screenshot({ path: join(dir, width + '-' + model + '-hola.png') })
       await visit('#ficha')
       assert.equal(await p.locator('#views svg').count(), 3)
       assert.match(await p.innerText('#metrics'), model === 'milo' ? /80,6 mm/ : /84,2 mm/)
       if (dir) await p.screenshot({ path: join(dir, width + '-' + model + '-medidas.png') })
+      await visit('#historia')
+      assert.equal(await p.locator('.timeline [aria-current=step]').count(), 1)
+      assert.match(await p.innerText('.timeline li:last-child'), /Kickstarter/)
       await visit('#precio')
-      assert.equal(await p.locator('#dock canvas').isVisible(), true)
-      assert.equal((await pose('#dock')).id, model)
+      assert.equal(await p.locator('#rows .selected').getAttribute('data-product'), model)
+      assert.equal(await p.innerText('output b'), model === 'milo' ? '1 €' : '2 €')
+      if (dir) await p.screenshot({ path: join(dir, width + '-' + model + '-cart.png') })
     }
-    console.log('companion, expressions, rotation and dimensions', width)
+    console.log('inline models, expressions, dimensions, timeline and prices', width)
     for (const value of [0, 0.35, 0.6, 0.82, 1, 0.82, 0.6, 0.35, 0]) {
       await p.evaluate((n) => {
         const s = document.querySelector('#dentro')
@@ -132,7 +141,7 @@ try {
   await click('#rows .row:last-child button:last-child')
   await click('[data-lang=en]')
   await click('#hero [data-model=portatil]')
-  assert.match(await p.innerText('output'), /€3/)
+  assert.equal(await p.innerText('output b'), '€4')
   assert.ok(await p.isDisabled('#cart [type=submit]'))
   await p.goto(url + '?reserva=cancel')
   assert.equal(await p.inputValue('#milo'), '2')
@@ -150,7 +159,40 @@ try {
   await click('#prev')
   await p.waitForTimeout(150)
   assert.equal(await p.locator('progress').evaluate((el) => el.value), 0.35)
-  for (const file of ['detalle', 'ficha', 'mapa', 'ambos']) await click('[data-media=' + file + ']')
+  await visit('#app')
+  const seen = new Set()
+  for (const topic of ['mapa', 'viajes', 'coche', 'voz', 'familia', 'caracter']) {
+    await click('[data-media=' + topic + ']')
+    const options = await p.locator('#alternatives button').all()
+    for (const option of options.length ? options : [null]) {
+      if (option) await option.click()
+      if (await p.locator('.enlarge').count()) {
+        const file = await p.getAttribute('#screen img', 'src')
+        seen.add(file)
+        await click('.enlarge')
+        await p.locator('#viewer img').evaluate((img) => img.decode())
+        assert.equal(await p.getAttribute('#viewer img', 'src'), file)
+        await p.keyboard.press('Escape')
+      } else {
+        assert.match(await p.innerText('#caption'), /Interactive example/)
+        assert.ok(await p.locator('.example canvas').isVisible())
+      }
+    }
+  }
+  assert.equal(seen.size, 5)
+  await click('#watch')
+  assert.ok(await p.locator('#viewer video').isVisible())
+  const video = p.locator('#viewer video')
+  if (await video.evaluate((el) => el.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+    await p.waitForFunction(() => document.querySelector('#viewer video').currentTime > 0, null, {
+      timeout: 5000,
+    })
+    assert.equal(await video.evaluate((el) => el.duration), 32)
+    assert.equal(await video.evaluate((el) => el.textTracks[0].language), 'en')
+  }
+  await click('#closeViewer')
+  await p.waitForSelector('#viewer video', { state: 'detached' })
+  await click('[data-media=mapa]')
   await p.evaluate(async () =>
     Promise.all(
       [...document.images].map((img) => {

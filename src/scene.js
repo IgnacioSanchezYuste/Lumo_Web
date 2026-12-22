@@ -187,7 +187,7 @@ export function createStage(onLost = () => {}) {
       if (!kit) return
       const { width: w, height: h } = canvas.getBoundingClientRect()
       if (!w || !h) return
-      const ratio = state.docked ? 4 : Math.min(2, devicePixelRatio, 1400 / Math.max(w, h))
+      const ratio = Math.min(2, devicePixelRatio, 1400 / Math.max(w, h))
       const W = Math.round(w * ratio),
         H = Math.round(h * ratio)
       if (renderer.domElement.width !== W || renderer.domElement.height !== H) renderer.setSize(W, H, false)
