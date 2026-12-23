@@ -385,23 +385,3 @@ export const lights = {
   night: ['de noche', 'night'],
   rain: ['con lluvia', 'rain'],
 }
-
-// Ideas para después. Todo en condicional: no están hechas ni prometidas.
-export const ideas = [
-  [
-    './cam.webp',
-    ['Una dashcam de Milo', 'A Milo dashcam'],
-    [
-      'Una cámara para el parabrisas, conectada con la app. Si tú le das permiso, tu familia vería la carretera en directo. Antes hay que probarla y resolver la parte legal.',
-      'A windscreen camera connected to the app. With your permission, your family would see the road live. First we need to test it and sort out the legal side.',
-    ],
-  ],
-  [
-    './vistas/portatil-montado.webp',
-    ['Milo fuera del coche', 'Milo out of the car'],
-    [
-      'Con una batería, el Portátil seguiría encendido al sacarlo del coche. Y tendría cosas que hacer también fuera.',
-      'With a battery, the Portable would stay on when you take it out of the car. And it would have things to do out there too.',
-    ],
-  ],
-]

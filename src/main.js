@@ -19,7 +19,6 @@ import {
   fits,
   fitsYes,
   lights,
-  ideas,
 } from './content.js'
 import { mountCart, publicLink, cartVisible, models } from './reservation.js'
 
@@ -94,11 +93,6 @@ $('#alerts').append(
 $('#parts').append(...steps.milo.map((_, i) => el('button', { type: 'button', value: i })))
 $('#questions').append(...faq.map(() => el('details', {}, el('summary', {}, el('span')), el('p'))))
 
-$('#ideas').append(
-  ...ideas.map(([src]) =>
-    el('li', {}, el('img', { src, alt: '', loading: 'lazy', decoding: 'async' }), el('div', {}, el('h4'), el('p'))),
-  ),
-)
 $('#fits').append(
   ...fits.map((_, i) =>
     el(
@@ -359,10 +353,6 @@ function language(value) {
     node.querySelectorAll('span').forEach((span, no) => (span.textContent = no ? 'No' : t(['Sí', 'Yes'])))
   })
   judge()
-  all('#ideas li').forEach((li, i) => {
-    li.querySelector('h4').textContent = t(ideas[i][1])
-    li.querySelector('p').textContent = t(ideas[i][2])
-  })
   labelLight()
   labelLift()
   labelJoin()
