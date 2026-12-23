@@ -355,3 +355,38 @@ export const faq = [
     ],
   ],
 ]
+
+// «¿Me sirve?»: pregunta y qué pasa si la respuesta es no.
+export const fits = [
+  [
+    ['¿Tu móvil tiene Android 12 o superior?', 'Is your phone on Android 12 or later?'],
+    ['Con iPhone o un Android más antiguo, de momento no.', 'With an iPhone or an older Android, not for now.'],
+  ],
+  [
+    ['¿Tu móvil se oye por los altavoces del coche?', 'Does your phone play through the car speakers?'],
+    [
+      'Milo no lleva altavoz. Necesita que el móvil suene en el coche, por Bluetooth o Android Auto.',
+      'Milo has no speaker. Your phone needs to play in the car, via Bluetooth or Android Auto.',
+    ],
+  ],
+  [
+    ['¿Tienes corriente USB-C en el coche?', 'Is there USB-C power in the car?'],
+    ['Milo no tiene batería. Sin corriente USB-C no se enciende.', 'Milo has no battery. Without USB-C power it won’t turn on.'],
+  ],
+]
+export const fitsYes = [
+  'Tienes lo que hace falta. Aún tenemos que probar Milo en coches de verdad.',
+  'You have what it takes. We still need to test Milo in real cars.',
+]
+
+// Portada: luz y color del salpicadero.
+export const lights = {
+  day: ['de día', 'day'],
+  night: ['de noche', 'night'],
+  rain: ['con lluvia', 'rain'],
+}
+export const dashes = {
+  graphite: ['grafito', 'graphite'],
+  blue: ['azul', 'blue'],
+  sand: ['arena', 'sand'],
+}

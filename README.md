@@ -22,7 +22,7 @@ npm.cmd run check -- evidencias
 npm.cmd run check -- - demo avisos
 ```
 
-La primera orden guarda capturas de todas las secciones en `evidencias` (fuera de Git), a 320, 390, 768 y 1440 px, en los dos idiomas y con los dos modelos. Con `-` no hace capturas, y detrás se puede pedir solo algún bloque. Los bloques prueban anchos, idiomas, menú, enlaces con y sin variables, carga, demo, avisos, modelos, despiece, app, movimiento reducido, falta de WebGL y de modelos 3D, carrito simulado y contraste. No necesitan acceso a Stripe.
+La primera orden guarda capturas de todas las secciones en `evidencias` (fuera de Git), a 320, 390, 768 y 1440 px, en los dos idiomas y con los dos modelos. Con `-` no hace capturas, y detrás se puede pedir solo algún bloque. Los bloques prueban anchos, idiomas, menú, enlaces con y sin variables, carga, demo, avisos, modelos, despiece, app, movimiento reducido, falta de WebGL y de modelos 3D, carrito simulado, contraste y extras. No necesitan acceso a Stripe.
 
 ## Las secciones
 
@@ -48,6 +48,7 @@ La primera orden guarda capturas de todas las secciones en `evidencias` (fuera d
 - `src/style.css` tiene los colores de la guía de marca. El naranja `#FF5A36` se reserva para Milo, el botón principal y la línea de la carretera. No lo uses en textos, bordes ni pestañas.
 - `src/cabin.js` dibuja el interior del coche en SVG, con luz de día o de noche según `data-light` o el momento del viaje, y la línea de carretera que une las secciones.
 - `src/showcase.js` lleva la sección de la app. En `public/app/` hay capturas de la cuenta Demo (datos ficticios, en español) y un vídeo sin sonido que solo se descarga al pulsar su botón. Los ejemplos de conversación, familia y carácter están marcados como simulaciones y no envían nada. Para cambiar el vídeo, conserva el nombre `demo.mp4` y actualiza su duración en `index.html` y los subtítulos de `public/app/demo-en.vtt`.
+- La portada tiene dos botones redondos: luz (día, noche, lluvia) y color del salpicadero. Son `data-light` y `data-dash` en `#hero`. «¿Me sirve?» está en `#necesitas` y sus respuestas, en `src/content.js`: explican qué falta, sin prometer compatibilidad.
 - En `#historia`, `aria-current="step"` marca el momento actual. Lo que viene después son objetivos, sin fecha.
 - El idioma se guarda en `localStorage`. El nombre que se escribe para el saludo no sale del navegador ni se guarda.
 - Los tests vigilan que no falte ninguna traducción, que «Aún por decidir» salga una sola vez y que no haya archivos publicados sin usar.
@@ -70,7 +71,7 @@ La dirección pública está escrita en `index.html`, `public/robots.txt` y `pub
 
 ## Modelos 3D
 
-Arrastra en horizontal para girar y en vertical con el ratón para inclinar. En la tarjeta del Portátil, arrastrar hacia arriba lo quita de la base. Con el teclado, usa las cuatro flechas e Inicio para centrar. El movimiento reducido quita la inercia y las animaciones.
+Arrastra en horizontal para girar y en vertical con el ratón para inclinar. En la tarjeta del Portátil, arrastrar hacia arriba lo quita de la base. Con el teclado, usa las cuatro flechas e Inicio para centrar. Si lo giras vuelta y media seguida, se marea un momento y vuelve a mirar al frente. El movimiento reducido quita la inercia y las animaciones.
 
 ```powershell
 npm.cmd run models -- "C:\Proyectos\Hyper_Pilot\hardware\modelos-3d"

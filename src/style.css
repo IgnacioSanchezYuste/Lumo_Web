@@ -354,7 +354,103 @@ nav a:hover {
 /* Portada */
 #hero {
   overflow: clip;
+  position: relative;
+  isolation: isolate;
   background: linear-gradient(#cfdfee, var(--paper) 72%);
+}
+/* El color liso es el peor caso del degradado para el texto: con él se comprueba el contraste. */
+#hero[data-light='night'] {
+  color: var(--paper);
+  background: linear-gradient(#0d151e, #2d4054 72%) #2d4054;
+}
+#hero[data-light='rain'] {
+  background: linear-gradient(#93a3b3, #cdd6de 72%) #93a3b3;
+}
+#hero[data-light='night'] .note {
+  color: var(--haze);
+}
+#hero[data-light='rain'] .note {
+  color: inherit;
+}
+#hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#hero[data-light='night']::before {
+  content: '';
+  background-image:
+    radial-gradient(circle at 30px 40px, #fff9 0 1.2px, transparent 2px),
+    radial-gradient(circle at 170px 110px, #fff6 0 1.2px, transparent 2px),
+    radial-gradient(circle at 250px 20px, #fff7 0 1px, transparent 1.8px);
+  background-size: 290px 190px;
+  mask-image: linear-gradient(#000, transparent 60%);
+}
+#hero[data-light='rain']::before {
+  content: '';
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23fff' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M24 14l-7 19M92 52l-7 19M50 96l-7 19M112 122l-7 19'/%3E%3C/g%3E%3C/svg%3E");
+  animation: rain 1.1s linear infinite;
+}
+@keyframes rain {
+  to {
+    background-position: -120px 320px;
+  }
+}
+#hero[data-dash='blue'] {
+  --dash: #34506d;
+}
+#hero[data-dash='sand'] {
+  --dash: #cdbb9f;
+}
+#hero:not([data-dash='graphite']) .pair::before {
+  background:
+    linear-gradient(#fff5, #fff2 7%, #0000 26%, #0004 30%, #0000 34%, #0003),
+    var(--dash);
+}
+#hero[data-dash='sand'] :is(.pair, .ambience) {
+  color: var(--ink);
+}
+.ambience {
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+  color: #fff;
+}
+.ambience button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid;
+  border-radius: 50%;
+}
+.ambience button:hover {
+  background: #ffffff24;
+}
+.ambience svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Enseña el color que viene después. */
+#dash::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #34506d;
+  outline: 1.5px solid;
+}
+[data-dash='blue'] #dash::before {
+  background: #cdbb9f;
+}
+[data-dash='sand'] #dash::before {
+  background: #2b2f33;
 }
 .hero {
   display: grid;
@@ -1022,6 +1118,61 @@ time {
   grid-template-columns: 0.8fr 1fr;
   gap: 36px 8%;
 }
+.fits {
+  margin-top: 14px;
+}
+#fits {
+  display: grid;
+  gap: 14px;
+  padding-top: 4px;
+}
+#fits fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#fits legend {
+  padding: 0 0 6px;
+}
+#fits label {
+  position: relative;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#fits input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#fits span {
+  border: 1.5px solid var(--ink);
+  border-radius: 24px;
+  padding: 6px 20px;
+  font-weight: 650;
+}
+#fits :checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+#fits :focus-visible + span {
+  outline: 3px solid #1756a9;
+  outline-offset: 3px;
+}
+#fitsResult {
+  white-space: pre-line;
+  margin-top: 14px;
+  font-weight: 650;
+}
+#fitsResult:empty {
+  display: none;
+}
 .needs h2 {
   font-size: clamp(27px, 2.7vw, 38px);
 }
@@ -1343,6 +1494,9 @@ summary::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #hero::before {
+    animation: none !important;
+  }
   .car *,
   summary::after {
     transition: none;
@@ -1465,6 +1619,14 @@ summary::after {
   }
   .pair .slot {
     transform: none;
+  }
+  /* En el hueco que queda entre los dos. */
+  .ambience {
+    left: 50%;
+    translate: -50%;
+    bottom: 44px;
+    flex-direction: column;
+    gap: 6px;
   }
   .journey {
     grid-template-columns: 1fr;

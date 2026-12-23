@@ -120,7 +120,7 @@ blocks.idiomas = async () => {
   const spanish = await read()
   await p.click('[data-lang=en]')
   const english = new Set(await read())
-  const fixed = /^(Milo|Hyperfocus|· Toledo|hyperfocus\.es|Bluetooth|USB-C|Base|Individual|10°|ES|EN|Español|English|×|·|Ignacio y Máximo|[\d ×Ø.,:]+( mm| min| km)?)?$/
+  const fixed = /^(Milo|No|Hyperfocus|· Toledo|hyperfocus\.es|Bluetooth|USB-C|Base|Individual|10°|ES|EN|Español|English|×|·|Ignacio y Máximo|[\d ×Ø.,:]+( mm| min| km)?)?$/
   assert.deepEqual([...new Set(spanish)].filter((text) => english.has(text) && !fixed.test(text)), [])
   assert.match(await p.title(), /co-pilot/)
   assert.match(await p.getAttribute('meta[name=description]', 'content'), /Prototype/)
@@ -487,10 +487,8 @@ blocks['carrito abierto'] = async () => {
   await p.close()
 }
 
-blocks.contraste = async () => {
-  const p = await open(desktop, url, { setup: saveData })
-  await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
-  const low = await p.evaluate(() => {
+const lowContrast = (p) =>
+  p.evaluate(() => {
     const parse = (c) => (c.match(/[\d.]+/g) || []).map(Number)
     const light = ([r, g, b]) => {
       const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
@@ -516,8 +514,65 @@ blocks.contraste = async () => {
     }
     return bad
   })
-  assert.deepEqual(low, [])
+blocks.contraste = async () => {
+  const p = await open(desktop, url, { setup: saveData })
+  await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+  assert.deepEqual(await lowContrast(p), [])
+  // Portada de noche y con lluvia.
+  for (const light of ['night', 'rain']) {
+    await p.locator('#light').click()
+    assert.equal(await p.getAttribute('#hero', 'data-light'), light)
+    assert.deepEqual(await lowContrast(p), [], light)
+  }
   await p.close()
+}
+blocks.extras = async () => {
+  const p = await open(desktop)
+  await ready(p, '#heroMilo')
+  // Luz y color, también con el teclado, y con la etiqueta en el idioma actual.
+  for (const [button, key, names] of [['#light', 'light', ['night', 'rain', 'day']], ['#dash', 'dash', ['blue', 'sand', 'graphite']]]) {
+    await p.locator(button).focus()
+    for (const name of names) {
+      await p.keyboard.press('Enter')
+      assert.equal(await p.getAttribute('#hero', 'data-' + key), name)
+    }
+  }
+  assert.equal(await p.getAttribute('#light', 'aria-label'), 'Luz: de día. Cambiar')
+  // Girarlo mucho lo marea; luego mira al frente y se le pasa. Un giro normal no.
+  const face = () => p.locator('#heroMilo canvas').evaluate((c) => JSON.parse(c.dataset.key)[0])
+  await p.locator('#heroMilo').focus()
+  for (let i = 0; i < 6; i++) await p.keyboard.press('ArrowRight')
+  await p.waitForTimeout(150)
+  assert.notEqual((await face()).face, 'mareo')
+  for (let i = 0; i < 24; i++) await p.keyboard.press('ArrowRight')
+  await p.waitForFunction(() => document.querySelector('#heroMilo canvas').dataset.key.includes('mareo'), null, { timeout: 3000 })
+  await p.waitForFunction(
+    () => {
+      const { face, turn } = JSON.parse(document.querySelector('#heroMilo canvas').dataset.key)[0]
+      return face !== 'mareo' && Math.abs(Math.sin(turn / 2)) < 0.15
+    },
+    null,
+    { timeout: 6000 },
+  )
+  // ¿Me sirve? No promete compatibilidad ni con todo a favor.
+  await p.locator('.fits summary').click()
+  const say = (i, value) => p.locator('[name=fit' + i + '][value=' + value + ']').check()
+  for (const i of [0, 1]) await say(i, 'yes')
+  assert.equal(await p.textContent('#fitsResult'), '')
+  await say(2, 'no')
+  assert.match(await p.textContent('#fitsResult'), /no tiene batería/)
+  await say(2, 'yes')
+  assert.match(await p.textContent('#fitsResult'), /Aún tenemos que probar/)
+  await p.locator('[data-lang=en]').click()
+  assert.match(await p.textContent('#fitsResult'), /still need to test/)
+  // La imagen del cierre sigue al modelo elegido.
+  await p.locator('[data-model=portatil]').click()
+  assert.match(await p.getAttribute('.closing img', 'src'), /portatil/)
+  await p.close()
+  const q = await open({ ...desktop, reducedMotion: 'reduce' }, url, { setup: saveData })
+  for (let i = 0; i < 2; i++) await q.locator('#light').click()
+  assert.equal(await q.evaluate(() => getComputedStyle(document.querySelector('#hero'), '::before').animationName), 'none')
+  await q.close()
 }
 
 if (dir)
