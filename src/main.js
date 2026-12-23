@@ -2,6 +2,7 @@ import { mountShowcase } from './showcase.js'
 import { controls } from './motion.js'
 import { renderDimensions, renderScale } from './dimensions.js'
 import { drawFace } from './faces.js'
+import { drawCabin, drawRoad } from './cabin.js'
 import {
   names,
   greeting,
@@ -48,6 +49,7 @@ const schedule = () => {
 const pressed = (button, on) => button.setAttribute('aria-pressed', String(on))
 
 // --- Estructura que se genera una vez
+all('.cabin').forEach(drawCabin)
 for (const slot of all('.slot')) {
   slot.append(el('img', { loading: 'lazy', alt: '' }), el('canvas'))
   slot.lastChild.setAttribute('aria-hidden', 'true')
@@ -158,7 +160,9 @@ const progress = () =>
     1,
     Math.max(0, -inside.getBoundingClientRect().top / Math.max(1, inside.offsetHeight - pin.offsetHeight)),
   )
-const scrollToPart = (i) => inside.offsetTop + ((i + 0.5) / 4) * (inside.offsetHeight - pin.offsetHeight)
+const insideAt = (n) =>
+  scrollY + inside.getBoundingClientRect().top + n * (inside.offsetHeight - pin.offsetHeight)
+const scrollToPart = (i) => insideAt((i + 0.5) / 4)
 function choosePart(i) {
   part = i
   if (!paged.matches) scrollTo({ top: scrollToPart(i), behavior: 'smooth' })
@@ -264,14 +268,16 @@ function language(value) {
     b.querySelector('span').textContent = t(copy)
     b.querySelector('q').textContent = t(says)
   })
-  all('[data-model]').forEach((b) => (b.textContent = t(['Elegir ', 'Choose ']) + t(names[b.dataset.model])))
+  all('[data-model]').forEach((b) =>
+    b.replaceChildren(t(['Elegir', 'Choose']), el('span', { textContent: ' ' + t(names[b.dataset.model]) })),
+  )
   $('#compare tbody').replaceChildren(
     ...compare.map(([label, ...cells]) =>
       el(
         'tr',
-        {},
-        el('th', { scope: 'row', textContent: t(label) }),
-        ...cells.map((cell) => el('td', { textContent: t(cell) })),
+        { role: 'row' },
+        el('th', { scope: 'row', role: 'rowheader', textContent: t(label) }),
+        ...cells.map((cell) => el('td', { role: 'cell', textContent: t(cell) })),
       ),
     ),
   )
@@ -309,7 +315,7 @@ function language(value) {
       .map(([href, textContent]) => el('a', { href, textContent })),
   )
   select(id)
-  if (keep) scrollTo(0, inside.offsetTop + position * (inside.offsetHeight - pin.offsetHeight))
+  if (keep) scrollTo(0, insideAt(position))
 }
 
 // --- Entradas
@@ -508,6 +514,7 @@ function paint(now = performance.now()) {
 }
 document.addEventListener('visibilitychange', schedule)
 language(lang)
+drawRoad($('main'))
 openTarget()
 addEventListener('scroll', schedule, { passive: true })
 addEventListener('resize', schedule)

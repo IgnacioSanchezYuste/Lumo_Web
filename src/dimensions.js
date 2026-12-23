@@ -20,7 +20,7 @@ export function renderScale(t) {
   const names = [t(['Un móvil', 'A phone']), 'Milo', t(['Portátil', 'Portable'])]
   const { milo, portatil } = dimensions
   document.querySelector('#scale').innerHTML = `
-    <svg viewBox="0 -18 292 180" role="img" aria-label="${t([
+    <svg viewBox="0 6 292 154" role="img" aria-label="${t([
       `A escala: un móvil genérico de 150 × 72 mm, Milo de ${number(milo.height)} mm y Milo Portátil de ${number(portatil.height)} mm de alto.`,
       `To scale: a generic 150 × 72 mm phone, Milo at ${number(milo.height)} mm and Milo Portable at ${number(portatil.height)} mm tall.`,
     ])}">

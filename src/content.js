@@ -10,12 +10,12 @@ export const asks = [
     ['Ruta a casa. Veintidós minutos.', 'Route home. Twenty-two minutes.'],
   ],
   [
-    ['¿Dónde echo gasolina barata?', 'Where can I get cheap petrol?'],
-    ['Hay una abierta a dos kilómetros. ¿Te llevo?', 'There’s one open two kilometres away. Shall I take you?'],
-  ],
-  [
     ['¿Quién me ha escrito?', 'Who messaged me?'],
     ['Ana: «¿Traes las llaves?». ¿Le contesto?', 'Ana: “Got the keys?” Shall I reply?'],
+  ],
+  [
+    ['¿Dónde echo gasolina barata?', 'Where can I get cheap petrol?'],
+    ['Hay una abierta a dos kilómetros. ¿Te llevo?', 'There’s one open two kilometres away. Shall I take you?'],
   ],
   [
     ['¿Qué tengo esta tarde?', 'What’s on this afternoon?'],
@@ -82,8 +82,8 @@ export const alerts = [
     'aviso',
     ['Radares y cortes', 'Speed cameras and closures'],
     [
-      'Radares fijos y de tramo, balizas V16 y carreteras cortadas, con datos oficiales de la DGT. Solo en España.',
-      'Fixed and average-speed cameras, V16 hazard beacons and closed roads, from Spain’s traffic authority. Spain only.',
+      'Radares fijos y de tramo, balizas V16 y cortes. Datos oficiales de la DGT, solo en España.',
+      'Fixed and average-speed cameras, V16 beacons and closures. Official data, Spain only.',
     ],
     ['Radar fijo en un kilómetro.', 'Fixed speed camera in one kilometre.'],
   ],
@@ -91,8 +91,8 @@ export const alerts = [
     'habla',
     ['Gasolina que compensa', 'Fuel worth the detour'],
     [
-      'Gasolineras abiertas con precios oficiales, contando lo que gastas en ir. También cargadores.',
-      'Open petrol stations with official prices, counting what it costs to get there. Chargers too.',
+      'Las que están abiertas y salen a cuenta, sumando lo que gastas en ir. También cargadores.',
+      'Stations that are open and worth it, counting what it costs to get there. Chargers too.',
     ],
     ['La de al lado sale igual. Quédate con esa.', 'The nearest one works out the same. Go with that.'],
   ],
@@ -100,20 +100,20 @@ export const alerts = [
     'habla',
     ['Un descanso a tiempo', 'A well-timed break'],
     [
-      'Te propone parar cada dos horas. Con lector OBD, avisa también si puede haber hielo o no te llega el depósito.',
-      'Suggests a stop every two hours. With an OBD reader, it also warns of possible ice or not enough fuel to get there.',
+      'Cada dos horas te propone parar. Con lector OBD, avisa si puede haber hielo o no te llega el depósito.',
+      'Suggests a stop every two hours. With an OBD reader, it warns of possible ice or not enough fuel.',
     ],
     [
-      'Llevamos dos horas de carretera. ¿Paramos a estirar las piernas?',
-      'That’s two hours on the road. Shall we stop and stretch our legs?',
+      'Llevamos dos horas. ¿Paramos a estirar las piernas?',
+      'That’s two hours. Shall we stop and stretch our legs?',
     ],
   ],
   [
     'aviso',
     ['Averías, en cristiano', 'Faults in plain words'],
     [
-      'Si el coche enciende un aviso, te cuenta qué es con palabras normales. Necesita lector OBD.',
-      'If a warning light comes on, Milo tells you what it means in plain words. Needs an OBD reader.',
+      'Te cuenta qué significa el aviso del coche, sin tecnicismos. Necesita lector OBD.',
+      'Tells you what the car’s warning means, no jargon. Needs an OBD reader.',
     ],
     ['El coche marca un aviso. Que lo mire un taller.', 'The car reports something. Have a garage look at it.'],
   ],
@@ -121,8 +121,8 @@ export const alerts = [
     'contento',
     ['«Cuando llegue a casa…»', '“When I get home…”'],
     [
-      'Pídele que te recuerde algo al llegar a un sitio guardado o al salir de él.',
-      'Ask for a reminder when you arrive at a saved place, or when you leave it.',
+      'Pídele un recado para cuando llegues a un sitio guardado o salgas de él.',
+      'Ask for a reminder for when you reach a saved place, or leave it.',
     ],
     ['Me pediste que te recordara: sacar la basura.', 'You asked me to remind you: take the bins out.'],
   ],
@@ -130,8 +130,8 @@ export const alerts = [
     'sorpresa',
     ['Ya han llegado', 'They’ve arrived'],
     [
-      'La familia recibe un aviso en el móvil cuando el coche entra o sale de un sitio guardado.',
-      'Your family gets a phone alert when the car enters or leaves a saved place.',
+      'Tu familia recibe un aviso en el móvil cuando el coche llega a un sitio guardado o sale de él.',
+      'Your family gets a phone alert when the car reaches or leaves a saved place.',
     ],
     ['El Golf ha llegado a Casa.', 'El Golf arrived at Home.'],
   ],

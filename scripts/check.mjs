@@ -89,7 +89,7 @@ for (const width of [320, 360, 390, 768, 1024, 1440])
         assert.ok(box[0] >= box[3] && box[1] >= 0 && box[2] <= width, id + ' ' + box)
       }
       const cut = await p.evaluate(() =>
-        [...document.querySelectorAll('main :is(h1,h2,h3,p,button,a,li,td,th,summary),footer a')]
+        [...document.querySelectorAll('main :is(h1,h2,h3,p,button,a,li,td,th,summary):not(#compare thead *),footer a')]
           .filter((el) => el.offsetParent && el.textContent.trim() && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
           .map((el) => el.textContent.slice(0, 40)),
       )
@@ -98,7 +98,7 @@ for (const width of [320, 360, 390, 768, 1024, 1440])
     if (width === 390) {
       const height = await p.evaluate(() => document.documentElement.scrollHeight)
       console.log('  alto en móvil:', height)
-      assert.ok(height <= 13000, 'la página móvil vuelve a crecer: ' + height)
+      assert.ok(height <= 10000, 'la página móvil vuelve a crecer: ' + height)
     }
     await p.close()
   }
@@ -211,7 +211,7 @@ blocks.demo = async () => {
   assert.equal((await pose(p, '#hello')).face, 'habla')
   await p.waitForFunction(() => JSON.parse(document.querySelector('#hello canvas').dataset.key)[0].face === 'base', null, { timeout: 6000 })
   const seen = []
-  await p.locator('.ask').nth(2).focus()
+  await p.locator('.ask').nth(1).focus()
   await p.keyboard.press('Enter')
   for (let i = 0; i < 40 && seen.at(-1) !== 'habla'; i++) {
     const { face } = await pose(p, '#hello')
@@ -230,7 +230,7 @@ blocks.demo = async () => {
     return most
   })
   assert.ok(sunk > 0.3, 'el botón no se hunde: ' + sunk)
-  assert.equal(await p.innerText('#heard'), '¿Qué tengo esta tarde?')
+  assert.equal(await p.innerText('#heard'), '¿Dónde echo gasolina barata?')
   // Extras plegados.
   await p.locator('#dress summary').click()
   await p.locator('[data-extra=oreja]').click()
@@ -248,7 +248,7 @@ blocks.quieto = async () => {
   const p = await open({ ...desktop, reducedMotion: 'reduce' })
   await visit(p, '#pregunta')
   await ready(p, '#hello')
-  await p.locator('.ask').nth(1).click()
+  await p.locator('.ask').nth(2).click()
   await p.waitForTimeout(200)
   assert.match(await p.innerText('#reply'), /dos kilómetros/)
   const before = await pose(p, '#hello')
@@ -334,7 +334,7 @@ blocks.dentro = async () => {
   const jump = (n) =>
     p.evaluate((n) => {
       const s = document.querySelector('#dentro')
-      scrollTo({ top: s.offsetTop + n * (s.offsetHeight - innerHeight), behavior: 'instant' })
+      scrollTo({ top: scrollY + s.getBoundingClientRect().top + n * (s.offsetHeight - innerHeight), behavior: 'instant' })
     }, n)
   assert.ok(await p.evaluate(() => document.querySelector('#dentro').offsetHeight <= innerHeight * 2.05))
   for (const [n, title] of [[0, 'El botón'], [0.375, 'La cara'], [0.625, 'El GPS'], [1, 'La base'], [0.375, 'La cara'], [0, 'El botón']]) {

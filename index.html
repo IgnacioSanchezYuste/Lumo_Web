@@ -61,8 +61,8 @@
               <a class="cta" data-cta href="#pregunta">Pregúntale algo</a>
               <a data-secondary href="#modelos">Ver los dos modelos ↓</a>
             </div>
-            <p class="note" data-en="Prototype in development · Android 12 or later">
-              Prototipo en desarrollo · Android 12 o superior
+            <p class="note" data-en="Prototype in development · Android 12 or later">
+              Prototipo en desarrollo · Android 12 o superior
             </p>
           </div>
           <div class="pair">
@@ -85,7 +85,7 @@
             <h2 data-en="Ask Milo">Pregúntale a Milo</h2>
             <p data-en="Tap a phrase or press the orange button.">Toca una frase o pulsa su botón naranja.</p>
           </div>
-          <div class="cabin" id="askScene">
+          <div class="cabin" id="askScene" data-light="day">
             <span class="sample" data-en="Example">Ejemplo</span>
             <p class="bubble you" id="heard" hidden></p>
             <p class="bubble milo" id="reply" aria-live="polite"></p>
@@ -167,22 +167,23 @@
               <div class="slot" id="modelPortatil" data-fixed="portatil" data-lift></div>
               <h3 data-en="Milo Portable">Milo Portátil</h3>
               <p data-en="Lift it off and put it away when you park.">Lo quitas y lo guardas al aparcar.</p>
-              <button type="button" class="pick" data-model="portatil"></button>
               <button type="button" id="lift" class="plain" aria-pressed="false"></button>
+              <button type="button" class="pick" data-model="portatil"></button>
             </article>
           </div>
-          <table id="compare">
+          <!-- En móvil se pinta con rejilla: los roles la mantienen como tabla para los lectores de pantalla. -->
+          <table id="compare" role="table">
             <caption class="hidden" data-en="Differences between Milo and Milo Portable">
               Diferencias entre Milo y Milo Portátil
             </caption>
-            <thead>
-              <tr>
-                <td></td>
-                <th scope="col">Milo</th>
-                <th scope="col" data-en="Milo Portable">Milo Portátil</th>
+            <thead role="rowgroup">
+              <tr role="row">
+                <td role="cell"></td>
+                <th scope="col" role="columnheader">Milo</th>
+                <th scope="col" role="columnheader" data-en="Milo Portable">Milo Portátil</th>
               </tr>
             </thead>
-            <tbody></tbody>
+            <tbody role="rowgroup"></tbody>
           </table>
           <p class="same">
             <b data-en="The same on both">Igual en los dos</b>
@@ -395,7 +396,7 @@
         <div>
           <img src="logo-dark.svg" width="84" height="43" alt="Milo" />
           <p>
-            <span data-en="A Hyperfocus project">Un proyecto de Hyperfocus</span> · Toledo<br />
+            <span data-en="A Hyperfocus project">Un proyecto de Hyperfocus</span> · Toledo<br />
             <a href="https://hyperfocus.es">hyperfocus.es</a>
           </p>
         </div>
