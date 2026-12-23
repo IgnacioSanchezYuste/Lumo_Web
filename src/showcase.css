@@ -64,8 +64,12 @@
   border-color: var(--blue);
   color: var(--ink);
 }
+.app-voice {
+  max-width: 44ch;
+  margin-top: 14px;
+}
 .feature {
-  min-height: 220px;
+  min-height: 280px;
 }
 .feature h3 {
   margin: 0;
@@ -114,7 +118,7 @@
 }
 #screen {
   width: clamp(244px, 34svh, 332px);
-  aspect-ratio: 720/1480;
+  aspect-ratio: 864/1776;
   margin: auto;
   border-radius: 30px;
   background: #10141a;
@@ -124,9 +128,6 @@
     0 18px 55px #0006;
   display: grid;
   container-type: inline-size;
-}
-#screen.compact {
-  aspect-ratio: 720 / 1066;
 }
 .enlarge {
   position: relative;
@@ -155,52 +156,8 @@
 }
 #caption {
   font-size: 16px;
-  margin-top: 26px;
-}
-.example {
-  border-radius: inherit;
-  background: radial-gradient(circle at 35% 20%, #2b4157, transparent 45%), #0e1218;
-  text-align: left;
-  padding: 9cqw 6cqw;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  font-size: 5.7cqw;
-  line-height: 1.3;
-}
-.example canvas {
-  display: block;
-  width: 45%;
-  margin: 0 auto;
-  border-radius: 50%;
-}
-.example h4 {
-  font: 550 8cqw Fredoka;
   text-align: center;
-  margin: 5cqw 0 10cqw;
-}
-.example div,
-.example b {
-  background: #ffffff10;
-  border: 1px solid #ffffff20;
-  padding: 4cqw 5cqw;
-  border-radius: 6cqw 6cqw 1cqw 6cqw;
-  margin-left: 6cqw;
-}
-.example b {
-  margin: 5cqw 6cqw 0 0;
-  background: #aecdec;
-  color: #101824;
-  border-radius: 6cqw 6cqw 6cqw 1cqw;
-  font-weight: 600;
-}
-.example small {
-  color: #b5d5f6;
-  margin-bottom: 1.5cqw;
-}
-.example small + div {
-  margin: 0 0 4cqw;
-  border-radius: 4cqw;
+  margin-top: 26px;
 }
 .postcard {
   border-radius: inherit;
@@ -290,7 +247,7 @@ body:has(#viewer[open]) {
     font-size: 15px;
   }
   .feature {
-    min-height: 290px;
+    min-height: 350px;
   }
   #alternatives button {
     padding: 7px 10px;
@@ -319,8 +276,11 @@ body:has(#viewer[open]) {
     padding: 5px 0;
     gap: 2px;
   }
+  .app-voice {
+    margin-top: 6px;
+  }
   #watch {
-    margin-top: 10px;
+    margin-top: 2px;
   }
   #alternatives {
     gap: 6px;
@@ -333,23 +293,14 @@ body:has(#viewer[open]) {
     min-height: 0;
   }
   #screen {
-    width: min(56vw, 214px);
+    width: min(52vw, 186px);
   }
-  #screen:has(.example, .postcard) {
+  #screen:has(.postcard) {
     aspect-ratio: auto;
-  }
-  .example {
-    padding: 6cqw;
-  }
-  .example canvas {
-    width: 32%;
-  }
-  .example h4 {
-    margin: 3cqw 0 6cqw;
   }
   #caption {
     font-size: 14px;
-    margin-top: 14px;
+    margin-top: 4px;
   }
   .feature p {
     margin-top: 6px;

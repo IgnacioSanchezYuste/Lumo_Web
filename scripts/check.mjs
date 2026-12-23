@@ -381,7 +381,7 @@ blocks.app = async () => {
   const click = (selector) => p.locator(selector).click({ timeout: 4000 })
   await visit(p, '#app')
   const seen = new Set()
-  for (const topic of ['mapa', 'viajes', 'coche', 'voz', 'familia', 'caracter']) {
+  for (const topic of ['mapa', 'viajes', 'coche', 'familia', 'caracter', 'conducir']) {
     await click('[data-media=' + topic + ']')
     const options = await p.locator('#alternatives button').all()
     for (const option of options.length ? options : [null]) {
@@ -394,10 +394,10 @@ blocks.app = async () => {
         await p.locator('#viewer img').evaluate((img) => img.decode())
         assert.equal(await p.getAttribute('#viewer img', 'src'), file)
         await p.keyboard.press('Escape')
-      } else assert.ok(await p.locator('.example canvas, .postcard canvas').isVisible())
+      } else assert.ok(await p.locator('.postcard canvas').isVisible())
     }
   }
-  assert.equal(seen.size, 5)
+  assert.equal(seen.size, 19)
   await click('[data-media=viajes]')
   await click('#alternatives button:last-child')
   assert.match(await p.getAttribute('.postcard', 'aria-label'), /No map, streets, start or end/)
@@ -406,7 +406,7 @@ blocks.app = async () => {
   assert.ok(await video.isVisible())
   if (await video.evaluate((el) => el.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
     await p.waitForFunction(() => document.querySelector('#viewer video').currentTime > 0, null, { timeout: 5000 })
-    assert.equal(await video.evaluate((el) => el.duration), 32)
+    assert.equal(await video.evaluate((el) => el.duration), 47)
   }
   await click('#closeViewer')
   await p.waitForSelector('#viewer video', { state: 'detached' })
