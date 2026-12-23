@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
+          VITE_WAITLIST_URL: ${{ vars.VITE_WAITLIST_URL }}
+          VITE_RESERVATIONS_OPEN: ${{ vars.VITE_RESERVATIONS_OPEN }}
           VITE_LEGAL_URL: ${{ vars.VITE_LEGAL_URL }}
           VITE_PRIVACY_URL: ${{ vars.VITE_PRIVACY_URL }}
           VITE_COOKIES_URL: ${{ vars.VITE_COOKIES_URL }}

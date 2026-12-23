@@ -67,6 +67,15 @@ export function drawFace(c, S, face, t, o = {}) {
       c.beginPath(); c.arc(-24 * u, -14 * u, 12 * u, 0, 7); c.arc(22 * u, -17 * u, 12 * u, 0, 7); c.fill();
       c.lineWidth = 7 * u; c.beginPath(); c.arc(8 * u, 30 * u, 9 * u, 0, 7); c.stroke(); break;
     }
+    // La cara mareada del aparato: dos aspas y la boca corta.
+    case 'mareo': {
+      c.rotate(.06 * Math.sin(t * 9)); c.lineWidth = 8 * u;
+      for (const [x, y] of [[-24, -14], [22, -17]]) {
+        c.beginPath(); c.moveTo((x - 9) * u, (y - 9) * u); c.lineTo((x + 9) * u, (y + 9) * u);
+        c.moveTo((x + 9) * u, (y - 9) * u); c.lineTo((x - 9) * u, (y + 9) * u); c.stroke();
+      }
+      pill(c, 8 * u, 29 * u, 24 * u, 7 * u); break;
+    }
     case 'saludo': {
       c.translate(0, 2 * u * Math.sin(t * 4));
       // ojos contentos arriba y el nombre debajo

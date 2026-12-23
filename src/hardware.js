@@ -66,5 +66,32 @@ export function makeKit(model, face, add) {
       true,
     )
     part('conector', box(8.34, 2.56, 6.65), 0xa7adb4, 0, 11.25, -21.375)
+    // Pulsador de 6 × 6 × 4,3 bajo el botón. Lo sujetan los dos brazos del chasis (portatil_r2.py).
+    const press = part('pulsador', box(6, 6, 3.5), 0x24272c, 0, 10.9, 25.05)
+    const plunger = new T.Mesh(disc(1.75, 0.8), new T.MeshStandardMaterial({ color: 0xd9dde1 }))
+    plunger.rotation.x = Math.PI / 2
+    plunger.position.z = 2.15
+    press.add(plunger)
+    for (const x of [-2.25, 2.25]) {
+      const leg = new T.Mesh(box(0.7, 0.7, 4.1), new T.MeshStandardMaterial({ color: 0xc3c8ce }))
+      leg.position.set(x, 3.4, -2.9)
+      press.add(leg)
+    }
+    // Hembra USB-C de la base, vista por detrás: marco de 15 × 9 y boca del conector.
+    const frame = new T.Shape()
+    frame.absarc(3, 0, 4.5, -Math.PI / 2, Math.PI / 2, false)
+    frame.absarc(-3, 0, 4.5, Math.PI / 2, Math.PI * 1.5, false)
+    const jack = new T.Mesh(
+      new T.ExtrudeGeometry(frame, { depth: 1.5, bevelEnabled: false, curveSegments: 24 }),
+      new T.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.5 }),
+    )
+    jack.rotation.x = Math.PI / 2
+    jack.position.set(0, 22, 7.5)
+    const inner = new T.Mesh(box(10.7, 6.2, 8.5), jack.material)
+    inner.position.z = 5.75
+    const mouth = new T.Mesh(box(8.34, 2.56, 0.1), new T.MeshStandardMaterial({ color: 0x9aa1a9 }))
+    mouth.position.z = -0.02
+    jack.add(inner, mouth)
+    add('enchufe', jack)
   }
 }

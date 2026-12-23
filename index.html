@@ -3,110 +3,247 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Milo y Milo Portátil · Tú conduces. Milo va contigo.</title>
+    <title>Milo · El copiloto que va en tu salpicadero</title>
     <meta
       name="description"
-      content="Reserva de Milo por 1 € y de Milo Portátil por 2 €. Precio final pendiente. La reserva no activa un plan."
+      content="Milo es un pequeño robot para el salpicadero. Pides rutas, gasolineras o mensajes por voz, con el móvil en el bolsillo. Prototipo en desarrollo."
     />
-    <meta property="og:title" content="Milo y Milo Portátil · Tú conduces. Milo va contigo." />
+    <meta property="og:title" content="Milo · El copiloto que va en tu salpicadero" />
     <meta
       property="og:description"
-      content="Reserva de Milo por 1 € y de Milo Portátil por 2 €. Precio final pendiente. La reserva no activa un plan."
+      content="Milo es un pequeño robot para el salpicadero. Pides rutas, gasolineras o mensajes por voz, con el móvil en el bolsillo. Prototipo en desarrollo."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Milo" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <!-- Al cambiar de dominio, revisa también public/robots.txt y public/sitemap.xml. -->
+    <link rel="canonical" href="https://ignaciosanchezyuste.github.io/Lumo_Web/" />
+    <meta property="og:url" content="https://ignaciosanchezyuste.github.io/Lumo_Web/" />
     <meta property="og:image" content="https://ignaciosanchezyuste.github.io/Lumo_Web/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.svg" />
+    <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Hyperfocus",
+        "url": "https://hyperfocus.es/",
+        "address": { "@type": "PostalAddress", "addressLocality": "Toledo", "addressCountry": "ES" },
+        "brand": {
+          "@type": "Brand",
+          "name": "Milo",
+          "url": "https://ignaciosanchezyuste.github.io/Lumo_Web/"
+        }
+      }
+    </script>
   </head>
   <body>
+    <a class="skip" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
     <header>
       <div class="wrap bar">
-        <div class="brand">
-          <a href="#hero"><img width="92" height="47" src="logo-light.svg" alt="Milo" /></a>
+        <a class="brand" href="#hero"><img width="92" height="47" src="logo-light.svg" alt="Milo" /></a>
+        <div id="menu">
+          <nav aria-label="Principal">
+            <a href="#pregunta" data-en="What it does">Qué hace</a>
+            <a href="#modelos" data-en="Models">Modelos</a>
+            <a href="#app" data-en="The app">La app</a>
+            <a href="#planes" data-en="Plans">Planes</a>
+            <a href="#faq" data-en="Questions">Preguntas</a>
+          </nav>
+          <a class="cta" data-cta href="#pregunta">Pregúntale algo</a>
         </div>
-        <nav>
-          <a href="#viaje" data-en="The trip">El viaje</a><a href="#app" data-en="The app">La app</a
-          ><a href="#dentro" data-en="Inside">Por dentro</a><a href="#historia" data-en="Story">Historia</a
-          ><a href="#planes" data-en="Plans">Planes</a><a href="#faq" data-en="FAQ">Dudas</a>
-        </nav>
         <div class="lang">
-          <button lang="es" aria-label="Español" data-lang="es">ES</button
-          ><button lang="en" aria-label="English" data-lang="en">EN</button>
+          <button type="button" lang="es" aria-label="Español" data-lang="es">ES</button
+          ><button type="button" lang="en" aria-label="English" data-lang="en">EN</button>
         </div>
-        <a class="cta" href="#precio" data-en="Reservations">Reservas</a>
+        <button type="button" id="menuButton" aria-expanded="false" aria-controls="menu" aria-label="Menú">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="bars" d="M4 7h16M4 12h16M4 17h16" />
+            <path class="cross" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
       </div>
     </header>
-    <main>
+    <main id="contenido">
       <section id="hero">
         <div class="wrap hero">
           <div class="intro">
             <b class="eyebrow" data-en="You drive. Milo rides with you.">Tú conduces. Milo va contigo.</b>
-            <h1>
-              <span data-en="Two Milos.">Dos Milos.</span>
-              <span data-en="Which one’s yours?">¿Cuál va contigo?</span>
-            </h1>
+            <h1 data-en="The co-pilot that lives on your dashboard.">El copiloto que va en tu salpicadero.</h1>
             <p
-              data-en="Press the orange button. Ask for directions, check your calendar or dictate a reply. Milo reads it back before you confirm."
+              data-en="Milo is a little robot with a face. Press the orange button and ask for directions, an open petrol station or a message read aloud. Your phone stays in your pocket."
             >
-              Pulsa el botón naranja. Pide una ruta, consulta tu agenda o dicta una respuesta. Milo te la lee
-              antes de que confirmes el envío.
+              Milo es un pequeño robot con cara. Pulsa su botón naranja y pídele una ruta, una gasolinera
+              abierta o que te lea un mensaje. El móvil, en el bolsillo.
+            </p>
+            <div class="actions">
+              <a class="cta" data-cta href="#pregunta">Pregúntale algo</a>
+              <a data-secondary href="#modelos">Ver los dos modelos ↓</a>
+            </div>
+            <p class="note" data-en="Prototype in development · Android 12 or later">
+              Prototipo en desarrollo · Android 12 o superior
             </p>
           </div>
           <div class="pair">
-            <button data-model="milo" aria-pressed="true">
-              <span class="slot"
-                ><img
-                  fetchpriority="high"
-                  src="vistas/milo-frente.webp"
-                  width="720"
-                  height="960"
-                  alt="" /><canvas aria-hidden="true"></canvas></span
-              ><strong>Milo</strong>
-            </button>
-            <button data-model="portatil" aria-pressed="false">
-              <span class="slot"
-                ><img
-                  fetchpriority="high"
-                  src="vistas/portatil-frente.webp"
-                  width="720"
-                  height="960"
-                  alt="" /><canvas aria-hidden="true"></canvas></span
-              ><strong data-en="Milo Portable">Milo Portátil</strong
-              ><small data-en="Base included">Base incluida</small>
-            </button>
-          </div>
-          <div class="action">
-            <div class="actions">
-              <a href="#precio" class="cta" data-en="Choose my Milo">Elegir mi Milo</a
-              ><a href="#app" data-en="Explore the app ↓">Ver la app ↓</a>
+            <div>
+              <div class="slot" id="heroMilo" data-fixed="milo" data-push>
+                <img src="./vistas/milo-frente.webp" alt="" fetchpriority="high" />
+              </div>
+              <strong>Milo</strong>
             </div>
-            <p
-              class="terms"
-              data-en="Reserve Milo for €1 or Milo Portable for €2. Final prices pending. Reserving does not start an app plan."
-            >
-              Reserva de Milo por 1 € y de Milo Portátil por 2 €. Precio final pendiente. La reserva no activa
-              un plan.
-            </p>
+            <div>
+              <div class="slot" id="heroPortatil" data-fixed="portatil" data-push>
+                <img src="./vistas/portatil-frente.webp" alt="" fetchpriority="high" />
+              </div>
+              <strong data-en="Milo Portable">Milo Portátil</strong>
+            </div>
           </div>
-          <div class="pitch"><b id="pitch"></b><span>Android 12+　·　Bluetooth　·　USB-C</span></div>
+          <div class="ambience">
+            <button type="button" id="light"></button>
+            <button type="button" id="dash"></button>
+          </div>
         </div>
       </section>
-      <section class="wrap block" id="viaje">
-        <b class="eyebrow" data-en="Sample trip">Viaje de ejemplo</b>
-        <h2 data-en="On the way to work">De camino al trabajo</h2>
-        <div class="split journey">
-          <ol id="trip"></ol>
-          <div class="sticky">
-            <div class="switch"></div>
+
+      <section id="pregunta">
+        <span class="alias" id="hola"></span>
+        <div class="wrap block">
+          <div class="center">
+            <h2 data-en="Ask Milo">Pregúntale a Milo</h2>
+            <p data-en="Tap a phrase or press the orange button.">Toca una frase o pulsa su botón naranja.</p>
+          </div>
+          <div class="cabin" id="askScene" data-light="day">
+            <span class="sample" data-en="Example">Ejemplo</span>
+            <p class="bubble you" id="heard" hidden></p>
+            <p class="bubble milo" id="reply" aria-live="polite"></p>
+            <div class="slot" id="hello" data-push></div>
+          </div>
+          <div class="phrases" id="phrases" role="group"></div>
+          <p
+            class="note center"
+            data-en="These are sample replies. Nothing is sent and your microphone isn’t used."
+          >
+            Las respuestas son de ejemplo. No se envía nada ni se usa tu micrófono.
+          </p>
+          <details class="fold" id="dress">
+            <summary><span id="dressTitle"></span></summary>
+            <div class="dress">
+              <div id="extras" class="choices"></div>
+              <div class="greeting">
+                <label for="name" data-en="Your name, only on this page">Tu nombre, solo en esta página</label>
+                <input id="name" maxlength="12" autocomplete="off" />
+                <button type="button" id="sayHi" data-en="Say hi">Saludar</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="viaje">
+        <div class="wrap block journey">
+          <div class="journey-title">
+            <b class="eyebrow" data-en="Sample trip">Viaje de ejemplo</b>
+            <h2 data-en="A drive with Milo">Un viaje con Milo</h2>
+          </div>
+          <div class="cabin" id="tripScene">
             <div class="slot" id="road"></div>
           </div>
+          <ol id="trip"></ol>
         </div>
       </section>
+
+      <section id="avisos" class="night">
+        <div class="wrap block">
+          <div class="center">
+            <h2 data-en="Milo tells you what’s ahead">Te avisa de lo que viene</h2>
+            <p data-en="Tap one and see the face Milo makes.">Toca uno y mira qué cara pone.</p>
+          </div>
+          <div class="watch">
+            <div class="cabin" id="alertScene" data-light="night">
+              <span class="sample" data-en="Example">Ejemplo</span>
+              <p class="bubble milo" id="alertSays" aria-live="polite"></p>
+              <div class="slot" id="alertMilo"></div>
+            </div>
+            <div class="cards" id="alerts"></div>
+          </div>
+          <p
+            class="note center"
+            data-en="Alerts need a connection and can fail or arrive late. The road always comes first."
+          >
+            Los avisos necesitan conexión y pueden fallar o llegar tarde. Manda siempre la carretera.
+          </p>
+        </div>
+      </section>
+
+      <section id="modelos">
+        <div class="wrap block">
+          <div class="center">
+            <h2 data-en="Milo or Milo Portable?">¿Milo o Milo Portátil?</h2>
+            <p data-en="They do the same things. What changes is what happens when you park.">
+              Hacen lo mismo. Cambia lo que pasa cuando aparcas.
+            </p>
+          </div>
+          <div class="models">
+            <article data-card="milo">
+              <div class="slot" id="modelMilo" data-fixed="milo"></div>
+              <h3>Milo</h3>
+              <p data-en="Lives on your dashboard.">Vive en tu salpicadero.</p>
+              <button type="button" class="pick" data-model="milo"></button>
+            </article>
+            <article data-card="portatil">
+              <div class="slot" id="modelPortatil" data-fixed="portatil" data-lift></div>
+              <h3 data-en="Milo Portable">Milo Portátil</h3>
+              <p data-en="Lift it off and put it away when you park.">Lo quitas y lo guardas al aparcar.</p>
+              <button type="button" id="lift" class="plain" aria-pressed="false"></button>
+              <button type="button" class="pick" data-model="portatil"></button>
+            </article>
+          </div>
+          <!-- En móvil se pinta con rejilla: los roles la mantienen como tabla para los lectores de pantalla. -->
+          <table id="compare" role="table">
+            <caption class="hidden" data-en="Differences between Milo and Milo Portable">
+              Diferencias entre Milo y Milo Portátil
+            </caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <td role="cell"></td>
+                <th scope="col" role="columnheader">Milo</th>
+                <th scope="col" role="columnheader" data-en="Milo Portable">Milo Portátil</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup"></tbody>
+          </table>
+          <p class="same">
+            <b data-en="The same on both">Igual en los dos</b>
+            <span data-en="Display, button, voice, GPS and app.">Pantalla, botón, voz, GPS y app.</span>
+          </p>
+          <p class="same">
+            <b data-en="Neither has a battery">Ninguno lleva batería</b>
+            <span data-en="Out of the car, the Portable switches off.">Fuera del coche, el Portátil se apaga.</span>
+          </p>
+          <figure id="scale"></figure>
+          <details class="fold" id="ficha">
+            <summary><span data-en="See all dimensions">Ver todas las medidas</span></summary>
+            <h3 id="specTitle"></h3>
+            <p data-en="Prototype dimensions in millimetres, mounted on the base.">
+              Medidas del prototipo en milímetros, montado sobre la base.
+            </p>
+            <div id="views"></div>
+            <dl id="metrics"></dl>
+          </details>
+        </div>
+      </section>
+
       <section id="app" class="night">
         <div class="wrap block showcase">
           <div class="showcase-title">
             <b class="eyebrow" data-en="Milo for Android">Milo para Android</b>
-            <h2 data-en="Your car, in your pocket.">Tu coche, en el bolsillo.</h2>
+            <h2 data-en="And your whole car, on your phone">Y en el móvil, todo tu coche</h2>
             <button type="button" id="watch" aria-haspopup="dialog">
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                 <path fill="currentColor" d="M4 3Q4 1 6 2L17 9Q18.5 10 17 11L6 18Q4 19 4 17Z" />
@@ -134,121 +271,106 @@
           </dialog>
         </div>
       </section>
-      <section id="hola" class="wrap block split">
-        <div>
-          <b class="eyebrow" data-en="Expressions">Expresiones</b>
-          <h2 data-en="Say hello to Milo.">Dile hola a Milo.</h2>
-          <div class="switch"></div>
-          <div class="choices" id="faces"></div>
-          <label for="name" data-en="Your name on the screen, only on this page"
-            >Tu nombre en la pantalla, solo en esta página</label
-          >
-          <div class="greeting">
-            <input id="name" maxlength="12" autocomplete="off" />
-            <button id="sayHi" data-en="Say hi">Saludar</button>
-          </div>
-          <div id="reply" aria-live="polite"></div>
-          <div class="choices" id="extras"></div>
-        </div>
-        <div class="portrait">
-          <div class="slot" id="hello"></div>
-        </div>
-      </section>
+
       <section id="dentro">
         <div class="pin">
-          <div class="wrap split">
+          <div class="wrap inside">
             <div class="guide">
-              <b class="eyebrow" data-en="Inside · Prototype">Por dentro · Prototipo</b>
-              <div class="switch"></div>
-              <progress max="1" value="0" aria-label="Despiece"></progress>
+              <b class="eyebrow" data-en="Prototype">Prototipo</b>
+              <h2 data-en="Inside Milo">Por dentro</h2>
+              <div id="parts" role="group"></div>
               <div aria-live="polite" id="step"></div>
-              <div class="controls">
-                <button id="prev" data-en="← Back">← Anterior</button>
-                <button id="next" data-en="Next →">Siguiente →</button>
-                <a href="#ficha" data-en="Dimensions">Medidas</a>
-              </div>
             </div>
             <div class="slot" id="exploded"></div>
           </div>
         </div>
       </section>
-      <section class="wrap block" id="ficha">
-        <div class="switch"></div>
-        <h2 id="specTitle"></h2>
-        <p data-en="Prototype dimensions in millimetres, mounted on the base.">
-          Medidas del prototipo en milímetros, montado sobre la base.
-        </p>
-        <div id="views"></div>
-        <dl id="metrics"></dl>
-        <div class="split">
+
+      <section id="necesitas" class="warm">
+        <div class="wrap block needs">
           <div>
-            <h3 data-en="Prototype details">Ficha del prototipo</h3>
-            <p id="spec"></p>
+            <h2 data-en="What you need">Qué necesitas</h2>
+            <ul class="ticks">
+              <li data-en="A phone with Android 12 or later">Un móvil con Android 12 o superior</li>
+              <li data-en="Bluetooth turned on">El Bluetooth encendido</li>
+              <li data-en="USB-C power in the car">Corriente USB-C en el coche</li>
+              <li data-en="Mobile data on your phone">Datos en el móvil</li>
+              <li data-en="An OBD reader, only for engine data">
+                Un lector OBD, solo si quieres datos del motor
+              </li>
+            </ul>
+            <details class="fits">
+              <summary data-en="Will it work for me?">¿Me sirve?</summary>
+              <form id="fits"></form>
+              <p id="fitsResult" aria-live="polite"></p>
+            </details>
           </div>
           <div>
-            <h3 data-en="What you need">Qué necesitas</h3>
-            <p
-              data-en="Android 12 or later, Bluetooth and USB-C power. Online services use mobile data or Wi-Fi. Audio output depends on your phone and car settings."
-            >
-              Android 12 o superior, Bluetooth y alimentación USB-C. Los servicios en línea necesitan datos o
-              wifi. El audio depende de la configuración del móvil y del coche.
-            </p>
+            <h2 data-en="What Milo doesn’t do">Lo que Milo no hace</h2>
+            <ul class="nots">
+              <li data-en="It doesn’t call 112. In an emergency, you make the call.">
+                No llama al 112. En una emergencia, llama tú.
+              </li>
+              <li data-en="It isn’t always listening. Only when you press the button or answer a question from Milo.">
+                No está siempre escuchando. Solo cuando pulsas el botón o contestas a algo que te pregunta.
+              </li>
+              <li data-en="It has no battery. With the car parked and no power, it doesn’t track location.">
+                No tiene batería. Con el coche aparcado y sin corriente, no sigue la ubicación.
+              </li>
+              <li data-en="It has no speaker. You hear Milo through the car’s.">
+                No lleva altavoz. Habla por los del coche.
+              </li>
+              <li data-en="It doesn’t work with iPhone, for now.">No funciona con iPhone, de momento.</li>
+              <li data-en="It doesn’t reply to a message until you confirm it.">
+                No contesta a un mensaje sin que se lo confirmes.
+              </li>
+            </ul>
           </div>
         </div>
       </section>
+
       <section id="historia" class="night">
         <div class="wrap block">
-          <b class="eyebrow" data-en="Our story">Nuestra historia</b>
-          <h2 data-en="The road to the first Milo.">El camino al primer Milo.</h2>
+          <h2 data-en="Where we are">En qué punto estamos</h2>
           <ol class="timeline">
-            <li>
-              <b data-en="June 2026">Junio de 2026</b>
+            <li data-state="done">
+              <b><span data-en="Done">Hecho</span> · <span data-en="June 2026">Junio de 2026</span></b>
               <h3 data-en="It started in Toledo">Empezamos en Toledo</h3>
-              <p
-                data-en="We founded Hyperfocus in Toledo. With Milo, we want you to be able to leave your phone in your pocket when you get in the car."
-              >
-                Fundamos Hyperfocus en Toledo. Con Milo queremos que al subir al coche puedas dejar el móvil
-                en el bolsillo.
+              <p data-en="We founded Hyperfocus and started thinking about how to leave the phone in your pocket.">
+                Fundamos Hyperfocus y empezamos a pensar en cómo dejar el móvil en el bolsillo.
               </p>
             </li>
-            <li>
-              <b data-en="December 2026">Diciembre de 2026</b>
+            <li data-state="done">
+              <b><span data-en="Done">Hecho</span> · <span data-en="December 2026">Diciembre de 2026</span></b>
               <h3 data-en="The first app">La primera app</h3>
-              <p
-                data-en="We brought voice, maps and trip history together on Android. We tested the map on a phone and explored the app with simulated trips."
-              >
-                Unimos voz, mapa y viajes en Android. Probamos el mapa en un móvil y recorrimos la app con
-                trayectos simulados.
+              <p data-en="Voice, maps and trips on Android. Tested with simulated trips.">
+                Voz, mapa y viajes en Android. Probada con trayectos simulados.
               </p>
             </li>
-            <li aria-current="step">
-              <b data-en="Where we are">Estamos aquí</b>
+            <li data-state="now" aria-current="step">
+              <b data-en="Now">Ahora</b>
               <h3 data-en="Two designs">Dos diseños</h3>
               <p
-                data-en="Milo v3.1 and Milo Portable R2 are designed in 3D. We still need to assemble them and test the screen, button and connection to the phone together."
+                data-en="Milo and Milo Portable are designed in 3D. We still need to build them and test the display, button and phone connection together."
               >
-                Tenemos los diseños 3D de Milo v3.1 y Milo Portátil R2. Falta montarlos y probar juntos la
-                pantalla, el botón y la conexión con el móvil.
+                Milo y Milo Portátil están diseñados en 3D. Falta montarlos y probar juntos la pantalla, el
+                botón y la conexión con el móvil.
               </p>
             </li>
-            <li>
-              <b data-en="Next up">Lo siguiente</b>
+            <li data-state="next">
+              <b data-en="Next">Lo siguiente</b>
               <h3 data-en="Road tests">Pruebas en coche</h3>
               <p
-                data-en="We want to test the mount on bumpy roads, see how the display looks in the sun and check how well Milo hears you over road noise."
+                data-en="Does the base survive the bumps? Is the display visible in the sun? Does Milo hear you over the road?"
               >
-                Queremos comprobar si la base aguanta los baches, cómo se ve la cara al sol y si Milo te oye
-                con el ruido de la carretera.
+                ¿Aguanta la base los baches? ¿Se ve la cara al sol? ¿Te oye con el ruido de la carretera?
               </p>
             </li>
-            <li>
-              <b data-en="Our goal">Objetivo</b>
+            <li data-state="next">
+              <b data-en="After that">Después</b>
               <h3 data-en="Kickstarter campaign">Campaña en Kickstarter</h3>
-              <p
-                data-en="After testing, we plan to show the working prototype, share costs and launch a campaign to fund the first batch."
-              >
-                Tras las pruebas queremos enseñar el prototipo en marcha, explicar los costes y lanzar una
-                campaña para financiar la primera serie.
+              <p data-en="We plan to show the working prototype, explain the costs and fund the first batch.">
+                Está previsto enseñar el prototipo en marcha, explicar los costes y financiar la primera serie.
               </p>
             </li>
           </ol>
@@ -262,68 +384,92 @@
               decoding="async"
             />
             <div>
-              <b class="eyebrow" data-en="Made in Toledo">Hecho en Toledo</b>
-              <h2 data-en="Who’s behind Milo?">¿Quién está detrás de Milo?</h2>
+              <h3 data-en="Who’s behind Milo?">¿Quién está detrás de Milo?</h3>
               <p
-                data-en="We’re Ignacio Sánchez and Máximo Du Perez, co-founders of Hyperfocus, a software and AI studio in Toledo. Ignacio builds the technology and Máximo works with customers to shape the product."
+                data-en="Ignacio Sánchez and Máximo Du Perez, co-founders of Hyperfocus, a software and AI studio in Toledo. Ignacio builds it. Máximo shapes the product and talks to customers."
               >
-                Somos Ignacio Sánchez y Máximo Du Perez, cofundadores de Hyperfocus, un estudio de software e
-                IA en Toledo. Ignacio se ocupa del desarrollo y Máximo, del producto y del trato con los
-                clientes.
+                Ignacio Sánchez y Máximo Du Perez, cofundadores de Hyperfocus, un estudio de software e IA en
+                Toledo. Ignacio lo desarrolla. Máximo se ocupa del producto y de los clientes.
               </p>
-              <a href="https://hyperfocus.es/sobre-nosotros" data-en="Meet Hyperfocus ↗"
-                >Conoce Hyperfocus ↗</a
-              >
+              <a href="https://hyperfocus.es/sobre-nosotros" data-en="Meet Hyperfocus ↗">Conoce Hyperfocus ↗</a>
             </div>
           </div>
         </div>
       </section>
-      <section id="precio">
+
+      <section id="planes">
         <div class="wrap block">
-          <b class="eyebrow" data-en="Reservations · One-time payment">Reservas · Pago único</b>
-          <h2 data-en="Which one gets a ride?">¿Quién se sube a tu coche?</h2>
-          <p
-            data-en="Choose how many of each model you’d like. These amounts are for reservations only. Final device prices are still pending."
-          >
-            Elige cuántos quieres de cada modelo. El importe es solo por la reserva. El precio final de los
-            dispositivos está pendiente.
-          </p>
-          <form id="cart">
-            <div id="rows"></div>
-            <div class="ticket">
-              <h3 data-en="Your selection">Tu selección</h3>
-              <div id="breakdown"></div>
-              <output aria-live="polite"></output>
-              <p data-en="Includes the base for each Portable. No app subscription is activated.">
-                Incluye la base de cada Portátil. La reserva no activa un plan de la app.
-              </p>
-              <button type="submit" class="cta" disabled></button>
-              <div id="status" role="status"></div>
-            </div>
-          </form>
+          <div class="center">
+            <h2 data-en="Planned app subscriptions">Planes previstos de la app</h2>
+            <p data-en="These are the planned prices. We aren’t charging anyone yet.">
+              Son los precios previstos. Todavía no cobramos nada.
+            </p>
+          </div>
+          <div id="plans"></div>
         </div>
       </section>
-      <section id="planes" class="wrap block">
-        <h2 data-en="Planned app subscriptions">Planes previstos de la app</h2>
-        <p data-en="Monthly prices, separate from the reservation.">
-          Cuotas mensuales independientes de la reserva.
-        </p>
-        <div id="plans"></div>
-      </section>
-      <section class="wrap block split" id="faq">
-        <div>
+
+      <section id="faq">
+        <div class="wrap block">
           <h2 data-en="Questions">Preguntas</h2>
-          <a href="#precio" class="cta" data-en="Choose my Milo">Elegir mi Milo</a>
+          <div id="questions"></div>
         </div>
-        <div id="questions"></div>
+      </section>
+
+      <section id="avisame">
+        <span class="alias" id="precio"></span>
+        <div class="wrap block closing">
+          <div>
+            <h2 id="joinTitle"></h2>
+            <p id="joinCopy"></p>
+            <div class="actions" id="join"></div>
+          </div>
+          <img src="vistas/milo-frente.webp" width="720" height="960" alt="" loading="lazy" />
+        </div>
+        <div class="wrap" id="cartPlace"></div>
       </section>
     </main>
     <footer class="night">
-      <div class="wrap bar">
-        <img src="logo-dark.svg" width="84" height="43" alt="Milo" />
+      <div class="wrap foot">
+        <div>
+          <img src="logo-dark.svg" width="84" height="43" alt="Milo" />
+          <p>
+            <span data-en="A Hyperfocus project">Un proyecto de Hyperfocus</span> · Toledo<br />
+            <a href="https://hyperfocus.es">hyperfocus.es</a>
+          </p>
+        </div>
+        <nav aria-label="Pie">
+          <a href="#pregunta" data-en="What it does">Qué hace</a>
+          <a href="#modelos" data-en="Models">Modelos</a>
+          <a href="#app" data-en="The app">La app</a>
+          <a href="#planes" data-en="Plans">Planes</a>
+          <a href="#faq" data-en="Questions">Preguntas</a>
+        </nav>
         <div id="links"></div>
       </div>
     </footer>
+    <template id="cartTemplate">
+      <div class="cart-title">
+        <h3 data-en="Reservations · One-time payment">Reservas · Pago único</h3>
+        <p
+          data-en="Choose how many of each model you’d like. The amount is only for the reservation and doesn’t start an app plan."
+        >
+          Elige cuántos quieres de cada modelo. El importe es solo por la reserva y no activa un plan de la
+          app.
+        </p>
+      </div>
+      <form id="cart">
+        <div id="rows"></div>
+        <div class="ticket">
+          <h3 data-en="Your selection">Tu selección</h3>
+          <div id="breakdown"></div>
+          <output aria-live="polite"></output>
+          <p data-en="Includes the base for each Portable.">Incluye la base de cada Portátil.</p>
+          <button type="submit" class="cta" disabled></button>
+          <div id="status" role="status"></div>
+        </div>
+      </form>
+    </template>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

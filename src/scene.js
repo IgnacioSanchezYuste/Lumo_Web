@@ -21,6 +21,7 @@ const electronics = [
   'usb',
   'antena',
   'chasis',
+  'pulsador',
   'tapa_boton',
 ]
 const hardwareFollow = {
@@ -66,7 +67,13 @@ const models = {
     MAT: { ...common, tope_usb: 'dark' },
     HEAD: [...electronics, 'carcasa', 'tapa_trasera', 'anillo'],
     CAPS: [],
-    FOLLOW: { ...hardwareFollow, conector: 'cuello', tope_usb: 'cuello' },
+    FOLLOW: {
+      ...hardwareFollow,
+      conector: 'cuello',
+      tope_usb: 'cuello',
+      enchufe: 'base',
+      pulsador: 'chasis',
+    },
     EXP: { carcasa: -76, cristal: -47, placa: -22, chasis: 0, antena: 22, anillo: 46, tapa_trasera: 70 },
     LIFT: 34,
     floor: 42,
@@ -77,6 +84,26 @@ function ramp(p, a, b) {
   const u = T.MathUtils.clamp((p - a) / (b - a), 0, 1)
   return u * u * (3 - 2 * u)
 }
+// Por dentro: valores en cada uno de los cuatro pasos (botón, cara, GPS y base).
+const stops = {
+  button: [1, 1, 1, 0],
+  up: [0, 1, 1, 1],
+  split: [0, 1, 1, 0],
+  spin: [0, 0.4, -0.3, 0],
+}
+export const focus = [
+  ['tapa_boton', 'pulsador'],
+  ['pantalla', 'cristal'],
+  ['antena'],
+  ['base', 'luz_base', 'cuello', 'tapa_inferior_base', 'enchufe', 'conector', 'tope_usb', 'pogo_base', 'pogo_cuello'],
+]
+function at(key, step) {
+  const i = Math.min(2, Math.floor(step))
+  return T.MathUtils.lerp(stops[key][i], stops[key][i + 1], ramp(step - i, 0.15, 0.85))
+}
+// Dirección en la que se hunde el botón de cada modelo, en el marco del CAD.
+const buttonAxis = { milo: (32 * Math.PI) / 180, portatil: tilt }
+const dimmed = new T.Color(0xc9d3dc)
 async function assemble(id) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const { scene } = await loader.loadAsync('./' + id + '.glb')
@@ -105,9 +132,16 @@ async function assemble(id) {
     add(mesh.name, mesh)
   }
   makeKit(id, tex, add)
+  const paints = Object.entries(parts).flatMap(([name, group]) => {
+    const list = []
+    group.traverse((o) => o.material && list.push({ name, material: o.material, color: o.material.color.clone() }))
+    return list
+  })
   function pose({
-    progress: p = 0,
+    step,
+    highlight = 0,
     lift = 0,
+    press = 0,
     turn = 0,
     pitch = 0,
     time = 1,
@@ -117,18 +151,21 @@ async function assemble(id) {
     face: expression = 'base',
     text = '',
     accessory = '',
-    inside = false,
   }) {
     drawFace(face.getContext('2d'), 512, expression, time, { text, gx, gy })
     tex.needsUpdate = true
-    const back = 1 - ramp(p, 0.88, 1),
-      open = (a, b) => ramp(p, a, b) * back
-    const split = open(0.38, 0.76),
-      up = open(0.08, 0.38)
-    const zoom = open(0.08, 0.7)
+    const inside = step !== undefined
+    const [button, up, split, spin] = Object.keys(stops).map((key) => (inside ? at(key, step) : 0))
+    const only = button * (1 - up)
     if (elevation !== undefined) root.rotation.set(0, elevation, 0)
-    else root.rotation.set(0.39 - 0.16 * zoom + pitch, cfg.yaw * (1 - zoom) - 1.12 * zoom + turn, 0)
-    world.position.y = elevation !== undefined ? -42 : -cfg.floor - 14 * lift - 6 * up - (accessory ? 5 : 0)
+    else root.rotation.set(0.39 - 0.16 * split + pitch, cfg.yaw * (1 - split) - 1.12 * split + spin + turn, 0)
+    world.position.y =
+      elevation !== undefined ? -42 : -cfg.floor - 14 * lift - 6 * up - 7 * only - (accessory ? 5 : 0)
+    for (const { name, material, color } of paints) {
+      const own = inside && highlight && !focus[Math.round(step)].includes(name)
+      material.color.copy(color)
+      if (own) material.color.lerp(dimmed, 0.72 * highlight)
+    }
     for (const [name, group] of Object.entries(parts)) {
       group.visible = !cfg.CAPS.includes(name) || (!!accessory && name.startsWith(accessory))
       const key = cfg.FOLLOW[name] || name
@@ -139,22 +176,31 @@ async function assemble(id) {
         group.position.z += cfg.LIFT * up + 23 * lift
         group.position.y += (23 * lift + (id === 'portatil' ? 22 * up : 0)) * Math.tan(tilt)
       }
-      if (key.startsWith('capsula')) group.position.x = (key.endsWith('der') ? 1 : -1) * 46 * open(0.38, 0.57)
-      if (key === 'tapa_boton') group.position.z += 20 * open(0.39, 0.55)
+      if (key.startsWith('capsula'))
+        group.position.x = (key.endsWith('der') ? 1 : -1) * 46 * ramp(split, 0, 0.55)
+      if (key === 'tapa_boton') {
+        group.position.z += 20 * button
+        // La carrera real es de 0,9 mm. Se exagera un poco para que se note en pantalla.
+        group.position.y -= 1.7 * press * Math.sin(buttonAxis[id])
+        group.position.z -= 1.7 * press * Math.cos(buttonAxis[id])
+      }
       if (key === 'cuello') group.position.z += 12 * up
       if (key === 'base' || key === 'tapa_inferior_base') group.position.z -= 8 * up
       if (key === 'tapa_inferior_base') {
         if (id === 'portatil') {
+          // Mismo giro y salida que comprueba verificar_r2.py: sin choques con la base de la R2.2.
           const pivot = new T.Vector3(0, -18.3, 1.2)
-          group.rotation.x = ((-7 * Math.PI) / 180) * open(0.11, 0.18)
+          group.rotation.x = ((-7 * Math.PI) / 180) * ramp(up, 0.1, 0.33)
           group.position.add(pivot).sub(pivot.clone().applyEuler(group.rotation))
-          group.position.y += 2 * open(0.18, 0.22)
+          group.position.y += 2 * ramp(up, 0.33, 0.47)
         }
-        group.position.z -= 16 * open(0.22, 0.37)
+        group.position.z -= 16 * ramp(up, 0.47, 0.97)
       }
     }
     // Deja margen para el botón y las tapas cuando se mira el conjunto desde abajo.
-    return inside ? 108 + 58 * up + 36 * split + 22 * Math.min(1, Math.abs(pitch)) * split : 124
+    if (!inside) return [124, 83]
+    const size = 108 + 58 * up + 36 * split + 18 * only + 22 * Math.min(1, Math.abs(pitch)) * split
+    return [size, size * (0.72 + 0.42 * split)]
   }
   return { root, pose, parts }
 }
@@ -191,8 +237,8 @@ export function createStage(onLost = () => {}) {
       const W = Math.round(w * ratio),
         H = Math.round(h * ratio)
       if (renderer.domElement.width !== W || renderer.domElement.height !== H) renderer.setSize(W, H, false)
-      const size = kit.pose(state),
-        unit = Math.min(h / size, w / (state.inside ? size * 1.14 : 83))
+      const [height, width] = kit.pose(state),
+        unit = Math.min(h / height, w / width)
       Object.assign(camera, {
         left: -w / 2 / unit,
         right: w / 2 / unit,

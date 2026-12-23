@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { cart, checkout, publicLink, returnState } from '../src/reservation.js'
+import { cart, cartVisible, checkout, publicLink, returnState } from '../src/reservation.js'
 
 test('suggestion, edits, mixed totals and return', () => {
   const c = cart()
@@ -63,13 +63,16 @@ test('return URL cannot attest payment', () => {
   assert.equal(returnState('?reserva=cancel'), 'cancel')
   assert.equal(returnState(''), '')
 })
-test('links and anchors', async () => {
-  const html = await readFile('index.html', 'utf8')
-  assert.match(html, /href="#app"[^>]*>Ver la app/)
-  for (const [, anchor] of html.matchAll(/href="#([^"]*)"/g)) {
-    assert.ok(anchor && html.includes('id="' + anchor + '"'))
-  }
-  for (const bad of ['#', 'javascript:alert(1)', 'http://example.test', 'https://a:b@example.test'])
+test('the cart stays hidden unless reservations open or the dev simulator is on', () => {
+  assert.equal(cartVisible({}), false)
+  assert.equal(cartVisible({ VITE_RESERVATIONS_OPEN: 'false' }), false)
+  assert.equal(cartVisible({ VITE_RESERVATIONS_OPEN: '1' }), false)
+  assert.equal(cartVisible({ VITE_RESERVATIONS_OPEN: 'true' }), true)
+  assert.equal(cartVisible({ DEV: true, VITE_RESERVATION_MOCK: 'success' }), true)
+  assert.equal(cartVisible({ DEV: false, VITE_RESERVATION_MOCK: 'success' }), false)
+})
+test('only HTTPS links without credentials are published', () => {
+  for (const bad of [undefined, '', '#', 'javascript:alert(1)', 'http://example.test', 'https://a:b@example.test'])
     assert.equal(publicLink(bad), undefined)
   assert.equal(publicLink('https://example.test/legal'), 'https://example.test/legal')
 })

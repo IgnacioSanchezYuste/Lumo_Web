@@ -2,15 +2,19 @@
 
 ## Qué funciona ahora
 
-La rama `main` publica el contenido de `dist` en GitHub Pages. Se puede seleccionar el modelo, cambiar cantidades y calcular el importe. La selección se conserva en la pestaña. **Todavía no se crea un pedido en el servidor ni se acepta dinero.** El simulador de desarrollo no conecta con Stripe. Esta guía describe el trabajo pendiente.
+La rama `main` publica el contenido de `dist` en GitHub Pages. **El carrito está oculto.** Solo aparece, dentro de `#avisame`, con `VITE_RESERVATIONS_OPEN=true` o con el simulador de desarrollo. Aunque se vea, el botón de pago sigue cerrado: **todavía no se crea un pedido en el servidor ni se acepta dinero.** El simulador no conecta con Stripe. Esta guía describe el trabajo pendiente.
 
 Hay dos flujos separados. La web debe cobrar una reserva por dispositivo con un pago único. La app tiene planes mensuales y su propio Checkout autenticado. Una reserva no debe activar, cambiar ni cancelar una suscripción.
+
+## La lista de aviso
+
+El botón principal de la web lleva a `VITE_WAITLIST_URL`, la página externa donde la gente se apunta. La web no pide ni guarda correos. Configurar la variable en GitHub → Settings → Secrets and variables → Actions → Variables y volver a publicar. Tiene que ser HTTPS y sin credenciales. Si está vacía o no es válida, la sección dice «Aún no hemos abierto la lista», enseña el contacto si lo hay y el botón principal lleva a la demo. Antes de abrirla hace falta la política de privacidad: quien recoja los correos tiene que explicarla.
 
 ## 1. Antes de abrir
 
 - [ ] Concretar qué obtiene quien reserva, si se descontará el importe, cuándo procede devolverlo y qué ocurrirá si la campaña de Kickstarter se aplaza o no sale adelante. Explicar cómo se relacionan los dos procesos antes de aceptar dinero.
 - [ ] Revisar los datos del responsable, contacto, política de privacidad, cookies, condiciones y texto de aceptación. Mostrar los importes finales aplicables antes del pago. No anunciar un precio del aparato ni una fecha de envío sin confirmarlos.
-- [ ] Publicar los cinco destinos HTTPS que correspondan a Milo. En GitHub → Settings → Secrets and variables → Actions → Variables, configurar `VITE_LEGAL_URL`, `VITE_PRIVACY_URL`, `VITE_COOKIES_URL`, `VITE_CONTACT_URL` y `VITE_TERMS_URL`. Ya se pasan a Vite en el flujo de publicación. Comprobarlos en la web tras recompilar. Estos enlaces no habilitan el cobro.
+- [ ] Publicar los cinco destinos HTTPS que correspondan a Milo. En GitHub → Settings → Secrets and variables → Actions → Variables, configurar `VITE_LEGAL_URL`, `VITE_PRIVACY_URL`, `VITE_COOKIES_URL`, `VITE_CONTACT_URL` y `VITE_TERMS_URL`. Ya se pasan a Vite en el flujo de publicación, igual que `VITE_RESERVATIONS_OPEN`. Comprobarlos en la web tras recompilar. Estos enlaces no habilitan el cobro.
 
 ## 2. Configurar Stripe en un entorno de pruebas
 
@@ -24,6 +28,8 @@ Crear dos productos de reserva con precios **de pago único** en EUR. Desactivar
 Guardar los dos identificadores `price_…`, la clave de API de pruebas y el secreto de firma del destino de eventos **solo en el servidor**. La firma usa su propio secreto. Nunca poner secretos en Git, variables `VITE_*` o el navegador. Configurar el envío de justificantes y probarlo.
 
 ## 3. Implementar la API y enlazar la web
+
+El enlace antiguo `#precio` lleva ahora a `#avisame`, así que las URL de vuelta siguen valiendo.
 
 GitHub Pages sirve archivos estáticos. Publicar la API en un servidor HTTPS. Se propone este contrato, aún sin implementar.
 

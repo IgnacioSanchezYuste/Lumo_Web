@@ -1,219 +1,392 @@
+// Textos variables en pares [español, inglés].
+// Todo lo que se afirma aquí sale de Hyper_Pilot: docs/arquitectura.md, family.py, tools.py y phrases.py.
 export const names = { milo: ['Milo', 'Milo'], portatil: ['Milo Portátil', 'Milo Portable'] }
-export const pitch = {
-  milo: ['Un sitio para Milo en tu salpicadero', 'A place for Milo on your dashboard'],
-  portatil: ['Aparcas. Lo retiras. Te lo llevas.', 'Park. Lift it off. Take it with you.'],
-}
-export const trip = [
+
+export const greeting = ['¿Adónde vamos hoy?', 'Where are we headed today?']
+export const heard = ['Escuchando…', 'Listening…']
+export const asks = [
   [
-    '08:10',
-    'base',
-    ['«Llévame al trabajo»', '“Take me to work”'],
-    [
-      'Pulsas el botón naranja. Milo busca la ruta al destino que guardaste como Trabajo.',
-      'Press the orange button. Milo finds a route to the place you saved as Work.',
-    ],
+    ['Llévame a casa', 'Take me home'],
+    ['Ruta a casa. Veintidós minutos.', 'Route home. Twenty-two minutes.'],
   ],
   [
-    '08:16',
-    'escucha',
-    ['«¿Traes las llaves?»', '“Got the keys?”'],
-    [
-      'Llega un mensaje de Ana. Dictas «Sí, las llevo». Milo te lee la respuesta y espera tu confirmación para enviarla.',
-      'Ana sends a message. You dictate “Yes, I have them.” Milo reads it back and waits for you to confirm before sending.',
-    ],
+    ['¿Quién me ha escrito?', 'Who messaged me?'],
+    ['Ana: «¿Traes las llaves?». ¿Le contesto?', 'Ana: “Got the keys?” Shall I reply?'],
   ],
   [
-    '08:24',
-    'aviso',
-    ['Obras en la avenida', 'Roadworks ahead'],
-    [
-      'Milo te avisa de un corte en el recorrido según la información de tráfico disponible.',
-      'Milo flags a closure on your route using available traffic information.',
-    ],
+    ['¿Dónde echo gasolina barata?', 'Where can I get cheap petrol?'],
+    ['Hay una abierta a dos kilómetros. ¿Te llevo?', 'There’s one open two kilometres away. Shall I take you?'],
   ],
   [
-    '08:38',
-    'contento',
-    ['Viaje guardado', 'Trip saved'],
-    [
-      'Aparcas. El trayecto aparece en el historial del móvil.',
-      'You park. The trip appears in your phone’s history.',
-    ],
+    ['¿Qué tengo esta tarde?', 'What’s on this afternoon?'],
+    ['A las seis tienes pádel.', 'You have padel at six.'],
+  ],
+  [
+    ['Cállate un rato', 'Be quiet for a bit'],
+    ['Vale. Aquí estoy.', 'Okay. I’m here.'],
   ],
 ]
-export const faces = {
-  base: ['Hola', 'Hello'],
-  escucha: ['Escucho', 'Listening'],
-  piensa: ['Pienso', 'Thinking'],
-  habla: ['Hablo', 'Talking'],
-  contento: ['Feliz', 'Happy'],
-  aviso: ['Aviso', 'Alert'],
-  error: ['Error', 'Error'],
-  duerme: ['Duermo', 'Sleeping'],
-}
 export const extras = {
   none: ['Sin accesorios', 'No extras'],
   oreja: ['Orejas', 'Ears'],
   gorro: ['Gorro', 'Hat'],
 }
-export const responses = {
-  base: ['¿Adónde vamos hoy?', 'Where are we headed today?'],
-  escucha: ['Te escucho. ¿Qué necesitas?', 'I’m listening. What do you need?'],
-  piensa: ['Un momento, estoy buscando la ruta…', 'One moment, I’m finding the route…'],
-  habla: ['¿Quieres que lea la respuesta?', 'Shall I read the reply back?'],
-  contento: ['¡Hemos llegado!', 'We’re here!'],
-  aviso: ['Hay un corte en la carretera.', 'There’s a road closure ahead.'],
-  error: ['No te he entendido. ¿Lo repetimos?', 'I missed that. Try again?'],
-  duerme: ['Hasta el próximo viaje…', 'Until the next trip…'],
-}
-export const specs = {
-  milo: [
-    'Base de 50 × 42 mm y cabeza inclinada 10°. Las cápsulas laterales y las orejas o el gorro cambian su silueta.',
-    '50 × 42 mm base and a 10° head tilt. Side pods, ears or a hat change Milo’s silhouette.',
-  ],
-  portatil: [
-    'Cuerpo de 58 mm de diámetro y 21 mm de fondo. Base incluida. Funciona conectado por USB-C. El alojamiento del conector de la base sigue en pruebas.',
-    '58 mm diameter and 21 mm depth. Base included. Requires USB-C power. The base connector housing is still being tested.',
-  ],
-}
-export const views = { frente: ['Frente', 'Front'], perfil: ['Perfil', 'Side'], detras: ['Detrás', 'Rear'] }
-const last = [
-  ['Todo en su sitio', 'Back together'],
-  ['Las piezas vuelven a encajar sobre la base.', 'The parts come back together on the base.'],
-]
-const layers = [
-  ['Detrás de la mirada', 'Behind the eyes'],
+
+// Hora, cara, título y texto. Cada momento oscurece un poco más el paisaje.
+export const trip = [
   [
-    'Tras el cristal están la placa con su puerto USB-C, el chasis y la antena GPS.',
-    'Behind the glass sit the board with its USB-C port, the chassis and the GPS antenna.',
+    '19:40',
+    'escucha',
+    ['«Llévame a casa»', '“Take me home”'],
+    [
+      'Pulsas el botón naranja y lo dices. Milo pone la ruta en Google Maps.',
+      'Press the orange button and say it. Milo starts the route in Google Maps.',
+    ],
   ],
+  [
+    '19:46',
+    'habla',
+    ['«Ana: ¿Traes pan?»', '“Ana: Can you bring bread?”'],
+    [
+      'Milo te lo lee. Le dictas la respuesta, la repite y no la envía hasta que dices que sí.',
+      'Milo reads it out. You dictate a reply, Milo repeats it and only sends it once you say yes.',
+    ],
+  ],
+  [
+    '19:58',
+    'aviso',
+    ['«Carretera cortada más adelante»', '“Road closed ahead”'],
+    [
+      'Te lo dice antes de que llegues, con los datos de la DGT.',
+      'You hear about it before you get there, using Spanish traffic authority data.',
+    ],
+  ],
+  [
+    '20:09',
+    'contento',
+    ['«No te dejes la mochila»', '“Don’t leave your backpack behind”'],
+    [
+      'Has llegado a casa. Y te recuerda lo que siempre se queda en el asiento.',
+      'You’re home. And Milo reminds you of the thing you always leave on the seat.',
+    ],
+  ],
+]
+export const endings = {
+  milo: ['Milo se queda en su base.', 'Milo stays on its base.'],
+  portatil: ['Quitas el Portátil y la base se queda.', 'Lift off the Portable and the base stays.'],
+}
+
+// Cara, título, frase y lo que diría Milo.
+export const alerts = [
+  [
+    'aviso',
+    ['Radares y cortes', 'Speed cameras and closures'],
+    [
+      'Radares fijos y de tramo, balizas V16 y cortes. Datos oficiales de la DGT, solo en España.',
+      'Fixed and average-speed cameras, V16 beacons and closures. Official data, Spain only.',
+    ],
+    ['Radar fijo en un kilómetro.', 'Fixed speed camera in one kilometre.'],
+  ],
+  [
+    'habla',
+    ['Gasolina que compensa', 'Fuel worth the detour'],
+    [
+      'Las que están abiertas y salen a cuenta, sumando lo que gastas en ir. También cargadores.',
+      'Stations that are open and worth it, counting what it costs to get there. Chargers too.',
+    ],
+    ['La de al lado sale igual. Quédate con esa.', 'The nearest one works out the same. Go with that.'],
+  ],
+  [
+    'habla',
+    ['Un descanso a tiempo', 'A well-timed break'],
+    [
+      'Cada dos horas te propone parar. Con lector OBD, avisa si puede haber hielo o no te llega el depósito.',
+      'Suggests a stop every two hours. With an OBD reader, it warns of possible ice or not enough fuel.',
+    ],
+    [
+      'Llevamos dos horas. ¿Paramos a estirar las piernas?',
+      'That’s two hours. Shall we stop and stretch our legs?',
+    ],
+  ],
+  [
+    'aviso',
+    ['Averías, en cristiano', 'Faults in plain words'],
+    [
+      'Te cuenta qué significa el aviso del coche, sin tecnicismos. Necesita lector OBD.',
+      'Tells you what the car’s warning means, no jargon. Needs an OBD reader.',
+    ],
+    ['El coche marca un aviso. Que lo mire un taller.', 'The car reports something. Have a garage look at it.'],
+  ],
+  [
+    'contento',
+    ['«Cuando llegue a casa…»', '“When I get home…”'],
+    [
+      'Pídele un recado para cuando llegues a un sitio guardado o salgas de él.',
+      'Ask for a reminder for when you reach a saved place, or leave it.',
+    ],
+    ['Me pediste que te recordara: sacar la basura.', 'You asked me to remind you: take the bins out.'],
+  ],
+  [
+    'sorpresa',
+    ['Ya han llegado', 'They’ve arrived'],
+    [
+      'Tu familia recibe un aviso en el móvil cuando el coche llega a un sitio guardado o sale de él.',
+      'Your family gets a phone alert when the car reaches or leaves a saved place.',
+    ],
+    ['El Golf ha llegado a Casa.', 'El Golf arrived at Home.'],
+  ],
+]
+
+// Comparativa: fila, Milo y Portátil.
+export const compare = [
+  [
+    ['Forma', 'Shape'],
+    ['Cabeza redonda con cápsulas a los lados', 'Round head with side pods'],
+    ['Disco fino con base', 'Slim disc with a base'],
+  ],
+  [
+    ['Altura con base', 'Height with base'],
+    ['80,6 mm', '80.6 mm'],
+    ['84,4 mm', '84.4 mm'],
+  ],
+  [
+    ['Cuerpo', 'Body'],
+    ['Ø 58 × 34,9 mm', 'Ø 58 × 34.9 mm'],
+    ['Ø 58 × 21 mm', 'Ø 58 × 21 mm'],
+  ],
+  [
+    ['Base', 'Base'],
+    ['50 × 42 mm', '50 × 42 mm'],
+    ['50 × 44 mm', '50 × 44 mm'],
+  ],
+  [
+    ['Sin la base', 'Without the base'],
+    ['No se separa', 'Doesn’t come off'],
+    [
+      'Con cable USB-C, en un soporte magnético (en pruebas)',
+      'With a USB-C cable, on a magnetic mount (being tested)',
+    ],
+  ],
+  [
+    ['Accesorios', 'Accessories'],
+    ['Orejas o gorro', 'Ears or a hat'],
+    ['Ninguno por ahora', 'None for now'],
+  ],
+]
+export const views = { frente: ['Frente', 'Front'], perfil: ['Perfil', 'Side'], detras: ['Detrás', 'Rear'] }
+
+// Por dentro: nombre, para qué sirve y etiqueta sobre la pieza.
+const button = [
+  ['El botón', 'The button'],
+  [
+    'Púlsalo y habla. No escucha hasta que tú quieres. Si Milo te pregunta algo, te deja unos segundos para contestar.',
+    'Press it and talk. It doesn’t listen until you want it to. If Milo asks you something, you get a few seconds to answer.',
+  ],
+  'tapa_boton',
+]
+const face = [
+  ['La cara', 'The face'],
+  [
+    'Para saber que Milo está contigo. No hace falta mirarla: lo importante te lo dice con la voz.',
+    'So you know Milo is with you. No need to look: anything important is said out loud.',
+  ],
+  'pantalla',
+]
+const gps = [
+  ['El GPS', 'The GPS'],
+  [
+    'Milo sabe por dónde vas sin usar el GPS del móvil. De aquí salen los avisos y tus viajes.',
+    'Milo knows where you are without using your phone’s GPS. Your alerts and trips start here.',
+  ],
+  'antena',
 ]
 export const steps = {
   milo: [
+    button,
+    face,
+    gps,
     [
-      ['Sobre el salpicadero', 'On the dashboard'],
+      ['La base', 'The base'],
       [
-        'Gíralo para ver las cápsulas y la rejilla trasera.',
-        'Turn Milo to see the side pods and the rear grille.',
+        'Sujeta a Milo en el salpicadero y le da corriente por USB-C.',
+        'It holds Milo on the dashboard and powers it over USB-C.',
       ],
+      'base',
     ],
-    [
-      ['De abajo arriba', 'From the bottom up'],
-      [
-        'La base se separa del cuello, que sostiene la cabeza inclinada.',
-        'The base separates from the neck that supports the tilted head.',
-      ],
-    ],
-    [
-      ['El botón naranja', 'The orange button'],
-      [
-        'Se apartan las cápsulas con sus franjas y se abre la carcasa en dos mitades.',
-        'The striped side pods move aside and the shell opens in two halves.',
-      ],
-    ],
-    layers,
-    [
-      ['Pieza a pieza', 'Piece by piece'],
-      ['El chasis sostiene la antena detrás de la placa.', 'The chassis holds the antenna behind the board.'],
-    ],
-    last,
   ],
   portatil: [
+    button,
+    face,
+    gps,
     [
-      ['Milo Portátil', 'Milo Portable'],
-      ['El cuerpo compacto descansa en su base incluida.', 'The compact body sits on its included base.'],
-    ],
-    [
-      ['Dentro de la base', 'Inside the base'],
+      ['La base', 'The base'],
       [
-        'La tapa inferior bascula y se desliza. El conector y su tope se quedan con el cuello.',
-        'The bottom cover tilts and slides. The connector and stop stay with the neck.',
+        'Le da corriente por USB-C. Al aparcar, te llevas el Portátil y ella se queda en el coche.',
+        'It powers the Portable over USB-C. When you park, you take the Portable and the base stays in the car.',
       ],
+      'base',
     ],
-    [
-      ['Del botón a la tapa', 'From button to cover'],
-      [
-        'La carcasa se abre y deja a la vista el anillo magnético trasero.',
-        'The shell opens to reveal the rear magnetic ring.',
-      ],
-    ],
-    layers,
-    [
-      ['Un disco por capas', 'Layers of a disc'],
-      ['La tapa trasera aloja el anillo y la antena.', 'The back cover houses the ring and antenna.'],
-    ],
-    last,
   ],
 }
-export const stepAt = [0, 0.08, 0.38, 0.55, 0.76, 0.88]
+
+// Límites y conversación: PLANS en family.py y companion_only en tools.py.
 export const plans = [
   [
     ['Individual', 'Individual'],
-    ['Una persona y un coche.', 'One person and one car.'],
-    ['5,99 €/mes', '€5.99/month'],
+    ['5,99 €', '€5.99'],
+    ['al mes', 'per month'],
+    ['Si el coche lo llevas tú.', 'If you’re the one who drives.'],
+    [
+      ['1 persona y 1 coche', '1 person and 1 car'],
+      ['Rutas, mensajes, agenda y música por voz', 'Directions, messages, calendar and music by voice'],
+      ['Avisos de carretera, gasolineras y cargadores', 'Road alerts, petrol stations and chargers'],
+      ['Tus viajes y gastos, en la app', 'Your trips and expenses in the app'],
+    ],
   ],
   [
     ['Familia', 'Family'],
-    ['Hasta cuatro personas y dos coches por grupo.', 'Up to four people and two cars per group.'],
-    ['20 €/mes por grupo', '€20/month per group'],
+    ['20 €', '€20'],
+    ['al mes por grupo', 'per month per group'],
+    ['Si en casa hay más de un conductor.', 'If there’s more than one driver at home.'],
+    [
+      ['Hasta 4 personas y 2 coches', 'Up to 4 people and 2 cars'],
+      ['Lo de Individual, para todos', 'Everything in Individual, for everyone'],
+      ['Mapa compartido y avisos al llegar o salir', 'Shared map and arrival or departure alerts'],
+      ['Recados de un coche a otro', 'Messages from one car to another'],
+    ],
   ],
   [
     ['Familia + conversación', 'Family + conversation'],
+    ['40 €', '€40'],
+    ['al mes por grupo', 'per month per group'],
+    ['Si además te apetece charlar por el camino.', 'If you also fancy a chat on the way.'],
     [
-      'Hasta cuatro personas y dos coches, con conversación y memoria personal.',
-      'Up to four people and two cars, with conversation and personal memory.',
+      ['Hasta 4 personas y 2 coches', 'Up to 4 people and 2 cars'],
+      ['Todo lo de Familia', 'Everything in Family'],
+      ['Milo charla y propone juegos de voz', 'Milo chats and suggests voice games'],
+      ['Recuerda tus gustos. Los ves y los borras tú', 'Remembers what you like. You can see and delete it'],
     ],
-    ['40 €/mes por grupo', '€40/month per group'],
   ],
 ]
+
 export const faq = [
   [
-    ['¿Cuánto cuesta reservar?', 'How much is a reservation?'],
+    ['¿Funciona con iPhone?', 'Does it work with iPhone?'],
     [
-      'Cuando abramos las reservas, serán 1 € por cada Milo y 2 € por cada Milo Portátil con base. Es un pago único. La reserva no activa un plan de la app.',
-      'When reservations open, each Milo will cost €1 to reserve and each Milo Portable with a base will cost €2. It’s a one-time payment and doesn’t start an app subscription.',
+      'De momento, no. Necesitas un móvil con Android 12 o superior.',
+      'Not for now. You need a phone with Android 12 or later.',
     ],
   ],
   [
-    ['¿Cuándo sabré el precio final?', 'When will I know the final price?'],
+    ['¿Vale para mi coche?', 'Will it work in my car?'],
     [
-      'El precio final del dispositivo y la fecha de anuncio están pendientes.',
-      'The final device price and announcement date are still pending.',
+      'Necesitas corriente USB-C en el coche y tener el móvil conectado al audio por Bluetooth o Android Auto. Aún no hemos probado los modelos actuales en un coche, así que no tenemos una lista de coches compatibles.',
+      'You need USB-C power in the car and your phone connected to the car audio via Bluetooth or Android Auto. We haven’t tested the current models in a car yet, so there’s no list of compatible cars.',
     ],
   ],
   [
-    ['¿Cuándo saldrá en Kickstarter?', 'When will Milo launch on Kickstarter?'],
+    ['¿Cuánto costará y cuándo sale?', 'How much will it cost and when is it out?'],
     [
-      'Queremos probar ambos prototipos en el coche antes de lanzar la campaña. Aún no hemos fijado una fecha.',
-      'We want to test both prototypes in the car before launching the campaign. We haven’t set a date yet.',
+      'Aún por decidir. Antes queremos montar los dos prototipos y probarlos en el coche.',
+      'Still to be decided. First we want to build both prototypes and test them in the car.',
     ],
   ],
   [
-    ['¿Cómo funciona con mi móvil?', 'How does it work with my phone?'],
+    ['¿Está siempre escuchando?', 'Is it always listening?'],
     [
-      'Milo se conecta por Bluetooth a Android 12 o superior. Necesita permiso de micrófono para la voz y acceso a las notificaciones para leer mensajes. Solo puedes responder si la app permite respuesta directa. Confirmas antes de enviar.',
-      'Milo connects via Bluetooth to Android 12 or later. Voice needs microphone permission and reading messages requires notification access. Replies require an app that supports direct replies. You confirm before sending.',
+      'No. Escucha cuando pulsas el botón. Si Milo te pregunta algo, abre el micrófono unos segundos para que contestes y lo cierra.',
+      'No. It listens when you press the button. If Milo asks you something, it opens the microphone for a few seconds so you can answer, then closes it.',
+    ],
+  ],
+  [
+    ['¿Por dónde se oye?', 'Where does the sound come out?'],
+    [
+      'Por los altavoces del coche, a través del móvil. Milo no lleva altavoz.',
+      'Through the car speakers, via your phone. Milo has no speaker of its own.',
+    ],
+  ],
+  [
+    ['¿Funciona sin internet?', 'Does it work without internet?'],
+    [
+      'La voz y los avisos de carretera necesitan conexión. Sin ella, en la app ves lo último guardado, y los viajes y gastos se envían cuando vuelve.',
+      'Voice and road alerts need a connection. Without one, the app shows the last saved data, and trips and expenses are sent when it’s back.',
+    ],
+  ],
+  [
+    ['¿Tiene batería?', 'Does it have a battery?'],
+    [
+      'No, ninguno de los dos. Funcionan con la corriente del coche. Sin corriente, se apagan y no siguen la ubicación.',
+      'No, neither model does. They run on power from the car. Without it, they switch off and stop tracking location.',
     ],
   ],
   [
     ['¿Necesito un lector OBD?', 'Do I need an OBD reader?'],
     [
-      'Para consultar datos del motor necesitas un lector OBD Bluetooth compatible. Los datos disponibles dependen del coche y del lector. No hace falta para pedir una ruta.',
-      'Engine readings require a compatible Bluetooth OBD reader. Available readings vary by car and reader. You can ask for directions without one.',
+      'El lector OBD va aparte si quieres datos del motor. Aún no hemos decidido si vendrá en la caja. Los datos que se pueden leer dependen del coche y del lector.',
+      'An OBD reader is separate, if you want engine data. We haven’t decided whether it will come in the box. The data you can read depends on the car and the reader.',
+    ],
+  ],
+  [
+    ['¿Funciona fuera de España?', 'Does it work outside Spain?'],
+    [
+      'Los radares, los cortes, los precios de la gasolina y los cargadores salen de datos oficiales de España. Fuera no los tendrás.',
+      'Speed cameras, closures, fuel prices and chargers come from official Spanish data. You won’t have them abroad.',
     ],
   ],
   [
     ['¿Qué ve mi familia?', 'What can my family see?'],
     [
-      'El grupo comparte la ubicación de los coches, los viajes y los avisos. Revisa a quién invitas. Cada dispositivo se vincula a un coche.',
-      'The group shares car locations, trips and alerts. Check who you invite. Each device links to one car.',
+      'En los planes de Familia, el grupo ve dónde están los coches, los viajes y los avisos. Tú decides a quién invitas.',
+      'On the Family plans, the group sees where the cars are, the trips and the alerts. You choose who to invite.',
+    ],
+  ],
+  [
+    ['¿Cuánto se guardan mis viajes?', 'How long are my trips kept?'],
+    [
+      'El recorrido en el mapa, 12 meses. Después queda solo el resumen de cada viaje.',
+      'The route on the map, 12 months. After that, only a summary of each trip remains.',
     ],
   ],
   [
     ['¿Cómo se tratan mis datos?', 'How is my data handled?'],
     [
-      'Las funciones de voz usan un servidor para transcribir tus peticiones. El mapa y los viajes usan datos de ubicación. El nombre del saludo de esta página solo se muestra aquí.',
-      'Voice features use a server to transcribe requests. Maps and trips use location data. The greeting name on this page stays here.',
+      'La voz y las peticiones pasan por servicios externos para entenderte y contestarte. La ubicación, los viajes y los datos del coche van a nuestro servidor. En Familia, la ubicación se comparte con el grupo. Puedes borrar tu cuenta desde los ajustes de la app.',
+      'Voice and requests go through external services that understand and answer you. Location, trips and car data go to our server. On Family, location is shared with the group. You can delete your account in the app settings.',
     ],
   ],
 ]
+
+// «¿Me sirve?»: pregunta y qué pasa si la respuesta es no.
+export const fits = [
+  [
+    ['¿Tu móvil tiene Android 12 o superior?', 'Is your phone on Android 12 or later?'],
+    ['Con iPhone o un Android más antiguo, de momento no.', 'With an iPhone or an older Android, not for now.'],
+  ],
+  [
+    ['¿Tu móvil se oye por los altavoces del coche?', 'Does your phone play through the car speakers?'],
+    [
+      'Milo no lleva altavoz. Necesita que el móvil suene en el coche, por Bluetooth o Android Auto.',
+      'Milo has no speaker. Your phone needs to play in the car, via Bluetooth or Android Auto.',
+    ],
+  ],
+  [
+    ['¿Tienes corriente USB-C en el coche?', 'Is there USB-C power in the car?'],
+    ['Milo no tiene batería. Sin corriente USB-C no se enciende.', 'Milo has no battery. Without USB-C power it won’t turn on.'],
+  ],
+]
+export const fitsYes = [
+  'Tienes lo que hace falta. Aún tenemos que probar Milo en coches de verdad.',
+  'You have what it takes. We still need to test Milo in real cars.',
+]
+
+// Portada: luz y color del salpicadero.
+export const lights = {
+  day: ['de día', 'day'],
+  night: ['de noche', 'night'],
+  rain: ['con lluvia', 'rain'],
+}
+export const dashes = {
+  graphite: ['grafito', 'graphite'],
+  blue: ['azul', 'blue'],
+  sand: ['arena', 'sand'],
+}
