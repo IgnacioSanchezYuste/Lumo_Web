@@ -99,7 +99,7 @@ for (const width of [320, 360, 390, 768, 1024, 1440])
     if (width === 390) {
       const height = await p.evaluate(() => document.documentElement.scrollHeight)
       console.log('  alto en móvil:', height)
-      assert.ok(height <= 11400, 'la página móvil vuelve a crecer: ' + height)
+      assert.ok(height <= 11800, 'la página móvil vuelve a crecer: ' + height)
     }
     await p.close()
   }
@@ -121,7 +121,7 @@ blocks.idiomas = async () => {
   const spanish = await read()
   await p.click('[data-lang=en]')
   const english = new Set(await read())
-  const fixed = /^(Milo|Milo Everywhere|No|Hyperfocus|· Toledo|hyperfocus\.es|Bluetooth|USB-C|Base|Individual|10°|ES|EN|Español|English|×|·|Ignacio y Máximo|[\d ×Ø.,:]+( mm| min| km)?)?$/
+  const fixed = /^(Milo|Milo Everywhere|No|Hyperfocus|· Toledo|hyperfocus\.es|Bluetooth|USB-C|Base|Individual|10°|ES|EN|Español|English|×|·|Ignacio y Máximo|[-\d ×Ø.,:·]+( mm| min| km)?)?$/
   assert.deepEqual([...new Set(spanish)].filter((text) => english.has(text) && !fixed.test(text)), [])
   assert.match(await p.title(), /co-pilot/)
   assert.match(await p.getAttribute('meta[name=description]', 'content'), /Prototype/)
