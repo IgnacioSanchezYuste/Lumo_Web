@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ignaciosanchezyuste.github.io/Lumo_Web/sitemap.xml

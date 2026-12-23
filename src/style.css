@@ -10,6 +10,18 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* Provisionales con el mismo ancho: al llegar las fuentes, el texto no cambia de sitio. */
+@font-face {
+  font-family: 'Fredoka provisional';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'), local('Liberation Sans Bold');
+  font-weight: 300 700;
+  size-adjust: 93%;
+}
+@font-face {
+  font-family: 'Atkinson provisional';
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Roboto-Regular'), local('Liberation Sans');
+  size-adjust: 98%;
+}
 :root {
   /* Paleta de marca/milo/identidad-visual.html */
   --ink: #0b0d10;
@@ -26,6 +38,7 @@
   background: var(--paper);
   font:
     18px/1.45 Atkinson,
+    'Atkinson provisional',
     system-ui,
     sans-serif;
   scroll-padding-top: calc(var(--top) + 8px);
@@ -89,7 +102,7 @@ button:disabled {
 h1,
 h2,
 h3 {
-  font-family: Fredoka, 'Trebuchet MS', sans-serif;
+  font-family: Fredoka, 'Fredoka provisional', sans-serif;
   font-weight: 600;
   letter-spacing: -0.022em;
   line-height: 1.05;

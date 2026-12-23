@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import * as content from '../src/content.js'
 
 const html = await readFile('index.html', 'utf8')
@@ -55,4 +55,33 @@ test('nothing on the page promises what the prototype cannot back up', async () 
   assert.ok(content.alerts.length <= 6)
   assert.ok(content.compare.some((row) => row[2].includes('84,4 mm')))
   for (const [, price] of content.plans) assert.match(price[0], /^(5,99|20|40) €$/)
+})
+test('search engines and social cards get the same address and description', async () => {
+  const pick = (pattern) => html.match(pattern)?.[1]
+  const home = pick(/rel="canonical" href="([^"]+)"/)
+  assert.match(home, /^https:\/\/.+\/$/)
+  assert.equal(pick(/property="og:url" content="([^"]+)"/), home)
+  assert.equal(pick(/property="og:image" content="([^"]+)"/), home + 'og.jpg')
+  assert.match(await readFile('public/sitemap.xml', 'utf8'), new RegExp('<loc>' + home + '</loc>'))
+  assert.match(await readFile('public/robots.txt', 'utf8'), new RegExp('Sitemap: ' + home + 'sitemap.xml'))
+  const description = pick(/name="description"\s+content="([^"]+)"/)
+  assert.equal(pick(/property="og:description"\s+content="([^"]+)"/), description)
+  assert.ok((await readFile('src/main.js', 'utf8')).includes(description))
+  // Solo la organización: sin fichas de producto, precios ni valoraciones.
+  const data = JSON.parse(pick(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/))
+  assert.equal(data['@type'], 'Organization')
+  assert.doesNotMatch(JSON.stringify(data), /Product|Offer|price|Rating|Review/)
+})
+test('every published file is used somewhere', async () => {
+  const read = async (dir) =>
+    (await Promise.all((await readdir(dir)).map((name) => readFile(dir + '/' + name, 'utf8')))).join('')
+  const source = html + (await read('src'))
+  const files = (await readdir('public', { recursive: true, withFileTypes: true })).filter((f) => f.isFile())
+  assert.ok(files.length > 20)
+  for (const { name } of files) {
+    if (/^(robots\.txt|sitemap\.xml)$|LICENSE/.test(name)) continue
+    const [base] = name.split('.')
+    const view = base.match(/^(milo|portatil)-(frente|perfil|detras|alzado|montado|abierto)$/)
+    assert.ok(view || source.includes(name) || source.includes("image: '" + base + "'") || /^(milo|portatil)\.glb$/.test(name), name)
+  }
 })

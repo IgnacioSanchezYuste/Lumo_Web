@@ -51,7 +51,9 @@ const pressed = (button, on) => button.setAttribute('aria-pressed', String(on))
 // --- Estructura que se genera una vez
 all('.cabin').forEach(drawCabin)
 for (const slot of all('.slot')) {
-  slot.append(el('img', { loading: 'lazy', alt: '' }), el('canvas'))
+  // Las de la portada ya vienen en el HTML, para que se vean antes de que arranque esto.
+  if (!slot.firstElementChild) slot.append(el('img', { loading: 'lazy', alt: '' }))
+  slot.append(el('canvas'))
   slot.lastChild.setAttribute('aria-hidden', 'true')
   slot.tabIndex = 0
   slot.setAttribute('role', 'group')
@@ -520,7 +522,8 @@ addEventListener('scroll', schedule, { passive: true })
 addEventListener('resize', schedule)
 for (const query of [reduced, paged]) query.addEventListener('change', schedule)
 document.fonts.ready.then(schedule)
-if (!navigator.connection?.saveData && window.WebGL2RenderingContext) {
+// El 3D pesa más que el resto de la página: espera a que lo demás esté cargado.
+function start3d() {
   import('./scene.js')
     .then(async (module) => {
       stage = module.createStage(() => {
@@ -539,4 +542,8 @@ if (!navigator.connection?.saveData && window.WebGL2RenderingContext) {
       )
     })
     .catch(() => {})
+}
+if (!navigator.connection?.saveData && window.WebGL2RenderingContext) {
+  if (document.readyState === 'complete') start3d()
+  else addEventListener('load', start3d, { once: true })
 }

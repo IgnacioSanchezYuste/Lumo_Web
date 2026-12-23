@@ -127,6 +127,23 @@ blocks.idiomas = async () => {
   await p.close()
 }
 
+blocks.carga = async () => {
+  // El 3D, los modelos y el vídeo quedan fuera de la carga inicial.
+  const p = await open(phone)
+  await ready(p, '#heroMilo')
+  const [loaded, files] = await p.evaluate(() => [
+    performance.getEntriesByType('navigation')[0].loadEventStart,
+    performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime]),
+  ])
+  const start = (pattern) => files.filter(([path]) => pattern.test(path)).map(([, time]) => time)
+  const heavy = start(/\/scene-|\.glb$/)
+  assert.ok(loaded > 0 && heavy.length >= 2)
+  for (const time of heavy) assert.ok(time >= loaded, time + ' < ' + loaded)
+  assert.equal(start(/\.mp4$/).length, 0)
+  // Cada fuente se pide una sola vez: la precarga apunta al mismo archivo que el CSS.
+  assert.equal(start(/\.woff2$/).length, 2)
+  await p.close()
+}
 blocks.enlaces = async () => {
   // Cada enlace lleva a algún sitio, con y sin variables.
   const inspect = (p) =>
