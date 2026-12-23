@@ -28,8 +28,8 @@ const topics = [
     label: ['Viajes', 'Trips'],
     title: ['Vuelve a ver el recorrido.', 'Retrace your route.'],
     copy: [
-      'Filtra por fecha, coche o conductor. Abre un viaje para ver la ruta, el tiempo y el consumo. La postal que puedes compartir oculta el inicio y el final.',
-      'Filter by date, car or driver. Open a trip to see its route, duration and fuel use. The shareable postcard hides the start and end points.',
+      'Abre un viaje para ver la ruta, el tiempo y el consumo. Y si te apetece enseñarlo, comparte la postal: lleva el dibujo del camino, sin el principio ni el final.',
+      'Open a trip to see its route, duration and fuel use. Want to show it off? Share the postcard: it carries the shape of the route, without the start or the end.',
     ],
     views: [
       {
@@ -46,6 +46,14 @@ const topics = [
         alt: [
           'El Golf recorrió 14,1 km en 23 minutos. El mapa muestra el trayecto por tramos de velocidad.',
           'El Golf covered 14.1 km in 23 minutes. The map shows the route by speed.',
+        ],
+      },
+      {
+        postcard: true,
+        label: ['Postal', 'Postcard'],
+        alt: [
+          'Postal de ejemplo: el dibujo del camino, 14,1 km y 23 minutos. Sin mapa, calles, principio ni final.',
+          'Sample postcard: the shape of the route, 14.1 km and 23 minutes. No map, streets, start or end.',
         ],
       },
     ],
@@ -176,6 +184,19 @@ const topics = [
   },
 ]
 
+// La postal que comparte la app (TripPostcard.kt): solo la forma del camino, sin mapa ni extremos.
+function postcard(view, t) {
+  const card = document.createElement('div')
+  card.className = 'postcard'
+  card.setAttribute('role', 'img')
+  card.setAttribute('aria-label', t(view.alt))
+  const route = 'M30 34C52 22 74 30 78 52S62 84 88 96s60-6 68 18-18 34-10 54 26 18 26 18'
+  card.innerHTML = `<svg viewBox="0 0 216 200" aria-hidden="true"><path class="glow" d="${route}"/><path d="${route}"/></svg>
+    <div><canvas width="190" height="190"></canvas><b>${t(['14,1 km', '14.1 km'])}</b><span>23 min</span></div>`
+  drawFace(card.querySelector('canvas').getContext('2d'), 190, 'contento', 1)
+  return card
+}
+
 function example(view, t) {
   const panel = document.createElement('div')
   panel.className = 'example'
@@ -251,7 +272,7 @@ export function mountShowcase(t) {
       : t(['Ejemplo interactivo · Datos simulados', 'Interactive example · Simulated data'])
     screen.classList.toggle('compact', view.image === 'inicio')
     if (!view.image) {
-      screen.replaceChildren(example(view, t))
+      screen.replaceChildren(view.postcard ? postcard(view, t) : example(view, t))
       return
     }
     const button = document.createElement('button')

@@ -54,6 +54,10 @@ export function checkout(request, navigate) {
     }
   }
 }
+// El carrito se ve con las reservas abiertas o, en desarrollo, con el simulador.
+export function cartVisible(env) {
+  return env.VITE_RESERVATIONS_OPEN === 'true' || !!(env.DEV && env.VITE_RESERVATION_MOCK)
+}
 export function returnState(search) {
   const value = new URLSearchParams(search).get('reserva')
   if (value === 'cancel' || value === 'cancelada') return 'cancel'
@@ -77,17 +81,27 @@ const messages = {
   pending: ['Preparando la prueba…', 'Preparing test…'],
   test: ['Simulación local. No se realizará ningún cobro.', 'Local simulation. No money will be collected.'],
 }
-export function mountCart(names, t) {
+export function mountCart(names, t, open) {
+  let suggestion
+  try {
+    suggestion = sessionStorage.getItem('milo.suggestion')
+  } catch {}
+  const initial = models.includes(suggestion) ? suggestion : 'milo'
+  const remember = (id) => {
+    try {
+      sessionStorage.setItem('milo.suggestion', id)
+    } catch {}
+  }
+  if (!open) return { initial, select: remember }
+  document
+    .querySelector('#cartPlace')
+    .append(document.querySelector('#cartTemplate').content.cloneNode(true))
   const form = document.querySelector('#cart')
   let saved
   try {
     saved = JSON.parse(sessionStorage.getItem('milo.cart'))
   } catch {}
   const returning = returnState(location.search)
-  let suggestion
-  try {
-    suggestion = sessionStorage.getItem('milo.suggestion')
-  } catch {}
   const order = cart(saved)
   const mock =
     import.meta.env.DEV && ['success', 'error'].includes(import.meta.env.VITE_RESERVATION_MOCK)
@@ -196,12 +210,10 @@ export function mountCart(names, t) {
   }
   if (returning) requestAnimationFrame(() => form.scrollIntoView({ block: 'center' }))
   return {
-    initial: models.includes(suggestion) ? suggestion : 'milo',
+    initial,
     select(id) {
       order.select(id)
-      try {
-        sessionStorage.setItem('milo.suggestion', id)
-      } catch {}
+      remember(id)
       render()
     },
   }

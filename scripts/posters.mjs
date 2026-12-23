@@ -15,23 +15,23 @@ await p.evaluate(async () => {
 })
 for (const id of ['milo', 'portatil']) {
   await p.evaluate((id) => stage.load(id), id)
-  for (const [view, turn, lift, progress, elevation] of [
-    ['frente', 0, +(id === 'portatil'), 0],
-    ['alzado', 0, 0, 0, 0],
-    ['perfil', 0, 0, 0, Math.PI / 2],
-    ['detras', 0, 0, 0, Math.PI],
-    ['abierto', 0, 0, 0.82],
-    ['montado', 0, 0, 0],
+  for (const [view, turn, lift, step, elevation] of [
+    ['frente', 0, +(id === 'portatil')],
+    ['alzado', 0, 0, undefined, 0],
+    ['perfil', 0, 0, undefined, Math.PI / 2],
+    ['detras', 0, 0, undefined, Math.PI],
+    ['abierto', -0.4, 0, 1],
+    ['montado', 0, 0],
   ]) {
     if (id === 'milo' && view === 'montado') continue
     const data = await p.evaluate(
       (state) => {
         const c = document.querySelector('canvas')
-        c.style.width = state.elevation !== undefined ? '480px' : state.inside ? '600px' : '360px'
+        c.style.width = state.elevation !== undefined ? '480px' : state.step !== undefined ? '600px' : '360px'
         stage.paint(c, state)
         return c.toDataURL()
       },
-      { id, turn, lift, progress, elevation, inside: !!progress },
+      { id, turn, lift, step, elevation },
     )
     const img = sharp(Buffer.from(data.split(',')[1], 'base64'))
     await img.webp({ quality: 91 }).toFile('public/vistas/' + id + '-' + view + '.webp')

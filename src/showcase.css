@@ -66,7 +66,7 @@
   color: #111b26;
 }
 .feature {
-  min-height: 236px;
+  min-height: 220px;
 }
 .feature h3 {
   margin: 0;
@@ -203,6 +203,42 @@
   margin: 0 0 4cqw;
   border-radius: 4cqw;
 }
+.postcard {
+  border-radius: inherit;
+  background: linear-gradient(#1b2733, #0b0d10);
+  color: #f2f5f8;
+  padding: 9cqw;
+  display: grid;
+  align-content: space-between;
+  gap: 8cqw;
+}
+.showcase .postcard path {
+  stroke: #9fbcd9;
+  stroke-width: 3.4;
+}
+.showcase .postcard .glow {
+  stroke-width: 10;
+  opacity: 0.16;
+}
+.postcard > div {
+  display: grid;
+  grid-template-columns: 21cqw 1fr;
+  column-gap: 4cqw;
+  align-items: center;
+}
+.postcard canvas {
+  width: 100%;
+  grid-row: span 2;
+}
+.postcard b {
+  font: 600 12cqw/1 Fredoka;
+  align-self: end;
+}
+.postcard span {
+  align-self: start;
+  font-size: 6cqw;
+  color: #b4c3d1;
+}
 body:has(#viewer[open]) {
   overflow: hidden;
 }
@@ -296,7 +332,7 @@ body:has(#viewer[open]) {
   #screen {
     width: min(77vw, 296px);
   }
-  #screen:has(.example) {
+  #screen:has(.example, .postcard) {
     aspect-ratio: auto;
   }
   .example {
