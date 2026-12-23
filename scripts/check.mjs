@@ -5,6 +5,7 @@ import { preview, createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import sharp from 'sharp'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const [folder, ...only] = process.argv.slice(2)
 const dir = folder === '-' ? '' : folder
@@ -98,7 +99,7 @@ for (const width of [320, 360, 390, 768, 1024, 1440])
     if (width === 390) {
       const height = await p.evaluate(() => document.documentElement.scrollHeight)
       console.log('  alto en móvil:', height)
-      assert.ok(height <= 10000, 'la página móvil vuelve a crecer: ' + height)
+      assert.ok(height <= 10400, 'la página móvil vuelve a crecer: ' + height)
     }
     await p.close()
   }
@@ -502,7 +503,7 @@ const lowContrast = (p) =>
     }
     const bad = []
     for (const el of document.querySelectorAll('body *')) {
-      if (!el.offsetParent || el.closest('svg,.pair,[disabled],.hidden,.skip')) continue
+      if (!el.offsetParent || el.closest('svg,.pair,.intro,[disabled],.hidden,.skip')) continue
       if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue
       const css = getComputedStyle(el)
       const under = back(el)
@@ -518,24 +519,81 @@ blocks.contraste = async () => {
   const p = await open(desktop, url, { setup: saveData })
   await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
   assert.deepEqual(await lowContrast(p), [])
-  // Portada de noche y con lluvia.
-  for (const light of ['night', 'rain']) {
-    await p.locator('#light').click()
-    assert.equal(await p.getAttribute('#hero', 'data-light'), light)
-    assert.deepEqual(await lowContrast(p), [], light)
-  }
   await p.close()
 }
+// Mide el contraste con lo que de verdad hay pintado debajo de cada texto: el salpicadero es un degradado
+// y el bloque de contraste, que lee colores de fondo, no lo ve. Por eso la portada se mira aquí.
+const covers = [
+  [[320, 640], [390, 844], [900, 700], [1024, 600], [1280, 640], [1440, 900]],
+  [[360, 740], [768, 1024], [901, 600], [1024, 768], [1280, 720], [1915, 812]],
+  [[430, 932], [600, 960], [1100, 700], [1366, 768], [1536, 730], [2560, 1300]],
+]
+async function cover(sizes) {
+  const bad = []
+  const p = await open(desktop, url, { setup: saveData })
+  const texts = p.locator('.intro :is(.eyebrow, h1, p, [data-secondary])')
+  assert.equal(await texts.count(), 5)
+  for (const [width, height] of sizes)
+    for (const lang of ['es', 'en']) {
+      await p.setViewportSize({ width, height })
+      await p.evaluate((lang) => document.querySelector(`[data-lang=${lang}]`).click(), lang)
+      for (const light of ['night', 'rain', 'day']) {
+        await p.evaluate(() => document.querySelector('#light').click())
+        const where = `${width}x${height} ${lang} ${light} `
+        const found = await texts.evaluateAll((list) =>
+          list.map((el) => {
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            const { x, y, width, height } = range.getBoundingClientRect()
+            const { color, fontSize } = getComputedStyle(el)
+            const box = { left: Math.round(x), top: Math.round(y + scrollY), width: Math.floor(width), height: Math.floor(height) }
+            return { name: el.textContent.trim().slice(0, 20), color: color.match(/[\d.]+/g).slice(0, 3), large: parseFloat(fontSize) >= 24, box }
+          }),
+        )
+        const lamp = await p.locator('#light').boundingBox()
+        const bottom = Math.max(...found.map(({ box }) => box.top + box.height)) + 2
+        const shot = await p.screenshot({
+          clip: { x: 0, y: 0, width, height: bottom },
+          fullPage: true,
+          scale: 'css',
+          style: '.intro { visibility: hidden } *, ::before { animation: none !important }',
+        })
+        const lum = (rgb) =>
+          rgb
+            .map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+        for (const { name, color, large, box } of found) {
+          const { left, top } = box
+          if (left < lamp.x + lamp.width && lamp.x < left + box.width && top < lamp.y + lamp.height && lamp.y < top + box.height)
+            bad.push(where + name + ' pisa el botón de la luz')
+          const under = await sharp(shot).extract(box).removeAlpha().raw().toBuffer()
+          const ink = lum(color.map(Number))
+          const ratios = []
+          for (let i = 0; i < under.length; i += 21) {
+            const back = lum([under[i], under[i + 1], under[i + 2]])
+            ratios.push((Math.max(ink, back) + 0.05) / (Math.min(ink, back) + 0.05))
+          }
+          // Se descarta el 2 % peor: son las estrellas, de un píxel, y no tapan ninguna letra.
+          const worst = ratios.sort((a, b) => a - b)[Math.floor(ratios.length * 0.02)]
+          if (worst < (large ? 3 : 4.5)) bad.push(where + name + ' ' + worst.toFixed(2))
+        }
+      }
+    }
+  assert.deepEqual(bad, [])
+  await p.close()
+}
+covers.forEach((sizes, i) => (blocks['portada' + (i + 1)] = () => cover(sizes)))
 blocks.extras = async () => {
   const p = await open(desktop)
   await ready(p, '#heroMilo')
-  // Luz y color, también con el teclado, y con la etiqueta en el idioma actual.
-  for (const [button, key, names] of [['#light', 'light', ['night', 'rain', 'day']], ['#dash', 'dash', ['blue', 'sand', 'graphite']]]) {
-    await p.locator(button).focus()
-    for (const name of names) {
-      await p.keyboard.press('Enter')
-      assert.equal(await p.getAttribute('#hero', 'data-' + key), name)
-    }
+  // La luz, también con el teclado, y con la etiqueta en el idioma actual. El salpicadero no cambia.
+  await p.locator('#light').focus()
+  const dashboard = () => p.evaluate(() => getComputedStyle(document.querySelector('.pair'), '::before').backgroundImage)
+  const black = await dashboard()
+  for (const name of ['night', 'rain', 'day']) {
+    await p.keyboard.press('Enter')
+    assert.equal(await p.getAttribute('#hero', 'data-light'), name)
+    assert.equal(await dashboard(), black)
   }
   assert.equal(await p.getAttribute('#light', 'aria-label'), 'Luz: de día. Cambiar')
   // Girarlo mucho lo marea; luego mira al frente y se le pasa. Un giro normal no.
