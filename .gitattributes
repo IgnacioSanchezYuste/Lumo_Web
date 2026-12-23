@@ -1,0 +1,2 @@
+# Se ejecutan en Linux: con CRLF se rompen.
+*.sh text eol=lf

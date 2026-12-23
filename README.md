@@ -1,6 +1,6 @@
 # Milo y Milo Portátil
 
-Página bilingüe de Milo, hecha con Vite, JavaScript sin framework y Three.js. Usa rutas relativas (`base: './'`), así que funciona igual en una subcarpeta que en la raíz de un dominio. **Milo es un prototipo y la web no cobra nada.** Cada subida a `main` publica la web con GitHub Actions.
+Página bilingüe de Milo, hecha con Vite, JavaScript sin framework y Three.js. Usa rutas relativas (`base: './'`), así que funciona igual en una subcarpeta que en la raíz de un dominio. **Milo es un prototipo y la web no cobra nada.** Cada subida a `main` la publica en `milo.hyperfocus.es` con GitHub Actions (ver [despliegue](docs/despliegue.md)).
 
 ## Desarrollo en Windows
 
@@ -68,7 +68,7 @@ Se ponen en GitHub → Settings → Secrets and variables → Actions → Variab
 
 `index.html` lleva la descripción, la dirección canónica, los datos para compartir y los datos estructurados de Hyperfocus como organización. No hay ficha de producto porque no hay precio final ni valoraciones. Los robots que no ejecutan JavaScript reciben el español.
 
-La dirección pública está escrita en `index.html`, `public/robots.txt` y `public/sitemap.xml`. Hay que cambiarla en los tres sitios si cambia el dominio (un test comprueba que coincidan). Los buscadores solo leen `robots.txt` en la raíz del dominio: en `github.io/Lumo_Web/` no tiene efecto, así que allí conviene dar de alta el `sitemap.xml` a mano en Search Console.
+La dirección pública está escrita en `index.html`, `public/robots.txt` y `public/sitemap.xml`. Hay que cambiarla en los tres sitios si cambia el dominio (un test comprueba que coincidan). Mientras GitHub Pages siga activo, su copia apunta a esa misma dirección como canónica.
 
 ## Modelos 3D
 

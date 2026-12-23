@@ -1,0 +1,62 @@
+name: Publicar en milo.hyperfocus.es
+# PR: pruebas y compilación. Push a main (o «Run workflow» en main): además, publica en el VPS.
+# Secretos: PROD_VPS_HOST, PROD_VPS_USER, PROD_VPS_SSH_KEY, PROD_VPS_PATH (ver docs/despliegue.md).
+# Sin ellos, la publicación se salta con un aviso.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    name: Pruebas y compilación
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  deploy:
+    name: Publicar en el VPS
+    needs: web
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # De uno en uno: un despliegue a medias no se corta.
+    concurrency:
+      group: deploy-vps
+      cancel-in-progress: false
+    env:
+      VPS_HOST: ${{ secrets.PROD_VPS_HOST }}
+    steps:
+      - name: Secretos sin configurar
+        if: env.VPS_HOST == ''
+        run: echo "::warning::Faltan los secretos PROD_VPS_*, no se publica en el VPS. Ver docs/despliegue.md."
+      - name: SSH y desplegar
+        if: env.VPS_HOST != ''
+        uses: appleboy/ssh-action@v1
+        env:
+          VITE_WAITLIST_URL: ${{ vars.VITE_WAITLIST_URL }}
+          VITE_RESERVATIONS_OPEN: ${{ vars.VITE_RESERVATIONS_OPEN }}
+          VITE_LEGAL_URL: ${{ vars.VITE_LEGAL_URL }}
+          VITE_PRIVACY_URL: ${{ vars.VITE_PRIVACY_URL }}
+          VITE_COOKIES_URL: ${{ vars.VITE_COOKIES_URL }}
+          VITE_CONTACT_URL: ${{ vars.VITE_CONTACT_URL }}
+          VITE_TERMS_URL: ${{ vars.VITE_TERMS_URL }}
+        with:
+          host: ${{ secrets.PROD_VPS_HOST }}
+          username: ${{ secrets.PROD_VPS_USER }}
+          key: ${{ secrets.PROD_VPS_SSH_KEY }}
+          command_timeout: 20m
+          envs: VITE_WAITLIST_URL,VITE_RESERVATIONS_OPEN,VITE_LEGAL_URL,VITE_PRIVACY_URL,VITE_COOKIES_URL,VITE_CONTACT_URL,VITE_TERMS_URL
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROD_VPS_PATH }}"
+            git fetch --quiet origin main
+            git checkout --quiet --detach ${{ github.sha }}
+            bash deploy/scripts/ci-deploy.sh

@@ -1,0 +1,66 @@
+# Despliegue de la web en el VPS compartido de Hyperfocus, detrás de su Traefik (stack de n8n,
+# red `proxy`, certresolver `letsencrypt`). Lo lanza deploy/scripts/ci-deploy.sh.
+#
+# El proyecto se llama `milo-web`, NUNCA `milo`: ese es el servidor de la app
+# (milo-api.hyperfocus.es, /opt/hyperfocus/milo) y con el mismo nombre se borrarían sus contenedores.
+name: milo-web
+
+networks:
+  proxy:
+    external: true
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_WAITLIST_URL: ${VITE_WAITLIST_URL:-}
+        VITE_RESERVATIONS_OPEN: ${VITE_RESERVATIONS_OPEN:-}
+        VITE_LEGAL_URL: ${VITE_LEGAL_URL:-}
+        VITE_PRIVACY_URL: ${VITE_PRIVACY_URL:-}
+        VITE_COOKIES_URL: ${VITE_COOKIES_URL:-}
+        VITE_CONTACT_URL: ${VITE_CONTACT_URL:-}
+        VITE_TERMS_URL: ${VITE_TERMS_URL:-}
+    image: milo-web:latest
+    restart: unless-stopped
+    networks:
+      - proxy
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:mode=1777
+      - /run:mode=1777
+      - /tmp:mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M, pids: 50 }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.milo-web.rule=Host(`milo.hyperfocus.es`)
+      - traefik.http.routers.milo-web.entrypoints=websecure
+      - traefik.http.routers.milo-web.tls.certresolver=letsencrypt
+      - traefik.http.routers.milo-web.middlewares=milo-web-headers
+      - traefik.http.routers.milo-web.service=milo-web
+      - traefik.http.services.milo-web.loadbalancer.server.port=8080
+      - traefik.http.middlewares.milo-web-headers.headers.stsSeconds=15552000
+      - traefik.http.middlewares.milo-web-headers.headers.forceSTSHeader=true
+      - traefik.http.middlewares.milo-web-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.milo-web-headers.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.milo-web-headers.headers.customFrameOptionsValue=DENY
+      - traefik.http.middlewares.milo-web-headers.headers.customResponseHeaders.Permissions-Policy=camera=(), microphone=(), geolocation=(), payment=(), usb=()
+      # wasm-unsafe-eval: descompresor meshopt de los modelos 3D. Un servicio externo nuevo
+      # (analítica, API de reservas...) hay que abrirlo aquí o el navegador lo bloqueará.
+      - "traefik.http.middlewares.milo-web-headers.headers.customResponseHeaders.Content-Security-Policy=default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      # HTTP → HTTPS solo para este dominio (el Traefik compartido no tiene redirección global).
+      - traefik.http.routers.milo-web-http.rule=Host(`milo.hyperfocus.es`)
+      - traefik.http.routers.milo-web-http.entrypoints=web
+      - traefik.http.routers.milo-web-http.middlewares=milo-web-https
+      - traefik.http.routers.milo-web-http.service=milo-web
+      - traefik.http.middlewares.milo-web-https.redirectscheme.scheme=https
+      - traefik.http.middlewares.milo-web-https.redirectscheme.permanent=true
