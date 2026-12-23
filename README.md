@@ -41,11 +41,14 @@ La sección `#ficha` usa vistas ortográficas del conjunto montado. `src/dimensi
 npm.cmd run models -- "C:\Proyectos\Hyper_Pilot\hardware\modelos-3d"
 # Con el servidor de desarrollo abierto en localhost:5173
 npm.cmd run posters
+npm.cmd run og
 ```
+
+El Portátil es el R2.2 y sale de la rama `claude/ecstatic-fermi-w2f1qg` de Hyper_Pilot (commit `afb01b7`). Mientras no esté en `main`, exporta desde esa rama. Al regenerar, `milo.glb` y las vistas `milo-*` solo deben cambiar si cambia Milo. `npm run og` crea `public/og.jpg` con los modelos del momento. Si Playwright no encuentra Chromium, indica su ruta en `CHROMIUM_PATH`.
 
 El exportador lee exclusivamente los STL de `v3.1/montado` y `portatil/r2/montado`. Genera `public/milo.glb` (15 piezas) y `public/portatil.glb` (9). Conserva los nombres de archivo sin extensión y las coordenadas del CAD en mm, Z arriba y frente hacia −Y. Recalcula normales con aristas, suelda y comprime con meshopt. Vuelve a abrir los resultados y comprueba la caja de cada nodo con su transformación, tolerancia 0,02 mm. Los GLB están destinados a este visor que interpreta sus coordenadas en mm.
 
-`src/hardware.js` añade geometrías ilustrativas de la pantalla, placa, conectores, antena y anillo según las cotas del CAD. No son planos de fabricación. `src/scene.js` orienta el conjunto, aplica los desplazamientos sobre grupos independientes de las transformaciones de compresión y dibuja cada pantalla con su propia textura. En el Portátil, la retirada cotidiana desplaza el cuerpo entero y deja el soporte en el salpicadero. Solo en el despiece se abre la tapa inferior en torno a (0, −18,3, 1,2) mm con −7° y salida de 2 mm en Y. El alojamiento USB de la base sigue en validación.
+`src/hardware.js` añade geometrías ilustrativas de la pantalla, placa, conectores, antena y anillo según las cotas del CAD. En el Portátil añade también el pulsador que va bajo el botón, entre los dos brazos del chasis, y la hembra USB-C de la base. Las medidas salen de `portatil_r2.py` y `portatil_cad.py`. No son planos de fabricación. `src/scene.js` orienta el conjunto, aplica los desplazamientos sobre grupos independientes de las transformaciones de compresión y dibuja cada pantalla con su propia textura. En el Portátil, la retirada cotidiana desplaza el cuerpo entero y deja el soporte en el salpicadero. Solo en el despiece se abre la tapa inferior en torno a (0, −18,3, 1,2) mm con −7° y salida de 2 mm en Y. El alojamiento USB de la base sigue en validación.
 
 El progreso se calcula desde la posición de la sección. Hasta el 8 % se ve montado, después se separa el soporte hasta el 38 %, se abren las capas hasta el 76 %, se etiquetan hasta el 88 % y se cierran hasta el 100 %. Con movimiento reducido se usan los botones. El arrastre horizontal y las flechas giran el producto. Las imágenes de carga y las vistas se generan desde esa misma escena. El renderer compartido solo repinta vistas visibles que cambian. Sin WebGL o con ahorro de datos se conservan imágenes, textos y saludo. Las luces de escena sustituyen la descarga HDR de 1,62 MB. La carga inicial separa el carrito del módulo 3D.
 

@@ -4,7 +4,7 @@ import { names, views } from './content.js'
 // Cotas nominales de comprobaciones.json y de la base de cada versión.
 const dimensions = {
   milo: { height: 80.6, baseDepth: 42, bodyDepth: 34.9 },
-  portatil: { height: 84.2, baseDepth: 44, bodyDepth: 21 },
+  portatil: { height: 84.4, baseDepth: 44, bodyDepth: 21 },
 }
 
 export function renderDimensions(id, t) {

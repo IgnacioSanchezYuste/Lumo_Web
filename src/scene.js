@@ -21,6 +21,7 @@ const electronics = [
   'usb',
   'antena',
   'chasis',
+  'pulsador',
   'tapa_boton',
 ]
 const hardwareFollow = {
@@ -66,7 +67,13 @@ const models = {
     MAT: { ...common, tope_usb: 'dark' },
     HEAD: [...electronics, 'carcasa', 'tapa_trasera', 'anillo'],
     CAPS: [],
-    FOLLOW: { ...hardwareFollow, conector: 'cuello', tope_usb: 'cuello' },
+    FOLLOW: {
+      ...hardwareFollow,
+      conector: 'cuello',
+      tope_usb: 'cuello',
+      enchufe: 'base',
+      pulsador: 'chasis',
+    },
     EXP: { carcasa: -76, cristal: -47, placa: -22, chasis: 0, antena: 22, anillo: 46, tapa_trasera: 70 },
     LIFT: 34,
     floor: 42,
@@ -145,6 +152,7 @@ async function assemble(id) {
       if (key === 'base' || key === 'tapa_inferior_base') group.position.z -= 8 * up
       if (key === 'tapa_inferior_base') {
         if (id === 'portatil') {
+          // Mismo giro y salida que comprueba verificar_r2.py: sin choques con la base de la R2.2.
           const pivot = new T.Vector3(0, -18.3, 1.2)
           group.rotation.x = ((-7 * Math.PI) / 180) * open(0.11, 0.18)
           group.position.add(pivot).sub(pivot.clone().applyEuler(group.rotation))

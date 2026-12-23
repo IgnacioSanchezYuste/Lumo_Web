@@ -94,7 +94,7 @@ try {
       if (dir) await p.screenshot({ path: join(dir, width + '-' + model + '-hola.png') })
       await visit('#ficha')
       assert.equal(await p.locator('#views svg').count(), 3)
-      assert.match(await p.innerText('#metrics'), model === 'milo' ? /80,6 mm/ : /84,2 mm/)
+      assert.match(await p.innerText('#metrics'), model === 'milo' ? /80,6 mm/ : /84,4 mm/)
       if (dir) await p.screenshot({ path: join(dir, width + '-' + model + '-medidas.png') })
       await visit('#historia')
       assert.equal(await p.locator('.timeline [aria-current=step]').count(), 1)

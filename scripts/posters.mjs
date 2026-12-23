@@ -1,7 +1,10 @@
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 import sharp from 'sharp'
-const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: ['--enable-unsafe-swiftshader'],
+})
 const p = await b.newPage({ deviceScaleFactor: 2 })
 await p.route('http://localhost:5173/', (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas style="height:480px"></canvas>' }),
