@@ -14,6 +14,7 @@ const sections = [
   'dentro',
   'necesitas',
   'historia',
+  'everywhere',
   'planes',
   'faq',
   'avisame',
@@ -71,6 +72,10 @@ test('search engines and social cards get the same address and description', asy
   const data = JSON.parse(pick(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/))
   assert.equal(data['@type'], 'Organization')
   assert.doesNotMatch(JSON.stringify(data), /Product|Offer|price|Rating|Review/)
+})
+test('no id is used twice', () => {
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id)
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [])
 })
 test('every published file is used somewhere', async () => {
   const read = async (dir) =>

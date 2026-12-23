@@ -199,6 +199,11 @@ $('#light').onclick = () => {
   labelLight()
 }
 
+// --- Milo Everywhere: dos ondas cada vez que aparece el dibujo, y para.
+new IntersectionObserver(([entry]) => entry.target.classList.toggle('on', entry.isIntersecting), {
+  threshold: 0.5,
+}).observe($('.signal'))
+
 // --- ¿Me sirve? Explica cada «no» y, si todo es sí, recuerda que es un prototipo.
 function judge() {
   const answers = fits.map((_, i) => $('#fits').elements['fit' + i].value)
@@ -312,6 +317,10 @@ function language(value) {
     '#menuButton': ['Menú', 'Menu'],
     '#phrases': ['Frases de ejemplo', 'Sample phrases'],
     '#parts': ['Piezas', 'Parts'],
+    '.signal': [
+      'Ejemplo: Milo manda señales Bluetooth, tres móviles cercanos las recogen y el tuyo enseña su última ubicación.',
+      'Example: Milo sends Bluetooth signals, three nearby phones pick them up and yours shows its last known location.',
+    ],
     '.slot': [
       'Modelo en 3D. Gíralo con las cuatro flechas. Inicio para centrar.',
       '3D model. Rotate with the arrow keys. Press Home to reset.',
