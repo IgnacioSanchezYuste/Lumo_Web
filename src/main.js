@@ -19,7 +19,7 @@ import {
   fits,
   fitsYes,
   lights,
-  dashes,
+  ideas,
 } from './content.js'
 import { mountCart, publicLink, cartVisible, models } from './reservation.js'
 
@@ -94,6 +94,11 @@ $('#alerts').append(
 $('#parts').append(...steps.milo.map((_, i) => el('button', { type: 'button', value: i })))
 $('#questions').append(...faq.map(() => el('details', {}, el('summary', {}, el('span')), el('p'))))
 
+$('#ideas').append(
+  ...ideas.map(([src]) =>
+    el('li', {}, el('img', { src, alt: '', loading: 'lazy', decoding: 'async' }), el('div', {}, el('h4'), el('p'))),
+  ),
+)
 $('#fits').append(
   ...fits.map((_, i) =>
     el(
@@ -175,25 +180,24 @@ function greet() {
   schedule()
 }
 
-// --- Portada: cada botón pasa a la luz o al color siguiente
+// --- Portada: el botón cambia la luz de fuera. El salpicadero es siempre negro.
 const hero = $('#hero')
-Object.assign(hero.dataset, { light: 'day', dash: 'graphite' })
+hero.dataset.light = 'day'
 const icons = {
   day: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
   night: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
   rain: '<path d="M7 15a4.2 4.2 0 0 1 .3-8.4 5.5 5.5 0 0 1 10.5 1.3A3.6 3.6 0 0 1 17.5 15M8.5 18l-1 3M12.5 17l-1.3 4M16.5 18l-1 3"/>',
 }
-function labelAmbience() {
-  const { light, dash } = hero.dataset
+function labelLight() {
+  const { light } = hero.dataset
   $('#light').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[light]}</svg>`
   $('#light').ariaLabel = `${t(['Luz', 'Light'])}: ${t(lights[light])}. ${t(['Cambiar', 'Change'])}`
-  $('#dash').ariaLabel = `${t(['Color del salpicadero', 'Dashboard colour'])}: ${t(dashes[dash])}. ${t(['Cambiar', 'Change'])}`
 }
-for (const [name, options] of Object.entries({ light: Object.keys(lights), dash: Object.keys(dashes) }))
-  $('#' + name).onclick = () => {
-    hero.dataset[name] = options[(options.indexOf(hero.dataset[name]) + 1) % options.length]
-    labelAmbience()
-  }
+$('#light').onclick = () => {
+  const options = Object.keys(lights)
+  hero.dataset.light = options[(options.indexOf(hero.dataset.light) + 1) % options.length]
+  labelLight()
+}
 
 // --- ¿Me sirve? Explica cada «no» y, si todo es sí, recuerda que es un prototipo.
 function judge() {
@@ -346,7 +350,11 @@ function language(value) {
     node.querySelectorAll('span').forEach((span, no) => (span.textContent = no ? 'No' : t(['Sí', 'Yes'])))
   })
   judge()
-  labelAmbience()
+  all('#ideas li').forEach((li, i) => {
+    li.querySelector('h4').textContent = t(ideas[i][1])
+    li.querySelector('p').textContent = t(ideas[i][2])
+  })
+  labelLight()
   labelLift()
   labelJoin()
   showcase.translate()
@@ -478,11 +486,16 @@ function paintSlot(slot, state, view = 'montado') {
   }
   if (state.step === undefined || Math.abs(state.step - Math.round(state.step)) > 0.12) return
   const [name, , piece] = steps[id][Math.round(state.step)]
-  const [x, y] = project(piece)
+  const [center, y] = project(piece)
+  // El centro de la cara queda detrás del aro: se señala un poco a la izquierda, donde se ve la pantalla.
+  const x = center - (Math.round(state.step) === 1 ? 4 : 0)
   const tag = el('span', { className: 'tag', textContent: t(name) })
+  const top = Math.max(6, Math.min(94, y + (piece === 'tapa_boton' ? 0 : 15)))
   tag.style.left = Math.max(14, Math.min(86, x)) + '%'
-  tag.style.top = Math.max(6, Math.min(94, y + (piece === 'tapa_boton' ? 0 : 15))) + '%'
+  tag.style.top = top + '%'
   if (piece === 'tapa_boton') tag.classList.add('side')
+  // La línea que une la etiqueta con su pieza.
+  else tag.style.setProperty('--reach', Math.max(0, ((top - y) / 100) * r.height) + 'px')
   slot.append(tag)
 }
 function drawMini(canvas, face, time = 1) {
@@ -573,7 +586,7 @@ function paint(now = performance.now()) {
   paintSlot($('#modelMilo'), { id: 'milo', accessory: outfit })
   paintSlot($('#modelPortatil'), { id: 'portatil' }, lifted ? 'frente' : 'montado')
   const step = Math.round(shown * 1000) / 1000
-  paintSlot($('#exploded'), { id, step, highlight: 1 }, step > 0.5 && step < 2.5 ? 'abierto' : 'montado')
+  paintSlot($('#exploded'), { id, step }, step > 0.5 && step < 2.5 ? 'abierto' : 'montado')
 
   if (since < 420) schedule()
   else if (animate && (now < dizzy.until || visible(hello) || visible($('#alertMilo')) || alertVisible))

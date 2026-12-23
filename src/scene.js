@@ -91,19 +91,12 @@ const stops = {
   split: [0, 1, 1, 0],
   spin: [0, 0.4, -0.3, 0],
 }
-export const focus = [
-  ['tapa_boton', 'pulsador'],
-  ['pantalla', 'cristal'],
-  ['antena'],
-  ['base', 'luz_base', 'cuello', 'tapa_inferior_base', 'enchufe', 'conector', 'tope_usb', 'pogo_base', 'pogo_cuello'],
-]
 function at(key, step) {
   const i = Math.min(2, Math.floor(step))
   return T.MathUtils.lerp(stops[key][i], stops[key][i + 1], ramp(step - i, 0.15, 0.85))
 }
 // Dirección en la que se hunde el botón de cada modelo, en el marco del CAD.
 const buttonAxis = { milo: (32 * Math.PI) / 180, portatil: tilt }
-const dimmed = new T.Color(0xc9d3dc)
 async function assemble(id) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const { scene } = await loader.loadAsync('./' + id + '.glb')
@@ -132,14 +125,8 @@ async function assemble(id) {
     add(mesh.name, mesh)
   }
   makeKit(id, tex, add)
-  const paints = Object.entries(parts).flatMap(([name, group]) => {
-    const list = []
-    group.traverse((o) => o.material && list.push({ name, material: o.material, color: o.material.color.clone() }))
-    return list
-  })
   function pose({
     step,
-    highlight = 0,
     lift = 0,
     press = 0,
     turn = 0,
@@ -161,11 +148,6 @@ async function assemble(id) {
     else root.rotation.set(0.39 - 0.16 * split + pitch, cfg.yaw * (1 - split) - 1.12 * split + spin + turn, 0)
     world.position.y =
       elevation !== undefined ? -42 : -cfg.floor - 14 * lift - 6 * up - 7 * only - (accessory ? 5 : 0)
-    for (const { name, material, color } of paints) {
-      const own = inside && highlight && !focus[Math.round(step)].includes(name)
-      material.color.copy(color)
-      if (own) material.color.lerp(dimmed, 0.72 * highlight)
-    }
     for (const [name, group] of Object.entries(parts)) {
       group.visible = !cfg.CAPS.includes(name) || (!!accessory && name.startsWith(accessory))
       const key = cfg.FOLLOW[name] || name

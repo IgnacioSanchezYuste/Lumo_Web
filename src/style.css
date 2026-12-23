@@ -109,7 +109,7 @@ h3 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(39px, 4.9vw, 70px);
+  font-size: min(clamp(39px, 4.9vw, 70px), 9.4svh);
 }
 h2 {
   font-size: clamp(31px, 3.5vw, 50px);
@@ -351,6 +351,20 @@ nav a:hover {
   transform: translate(28px, -50%);
 }
 
+/* Une la etiqueta con su pieza. */
+.tag:not(.side)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 9px;
+  height: calc(var(--reach) - 50% + 4px);
+  translate: -50%;
+  background:
+    radial-gradient(circle at 50% 4.5px, var(--ink) 4px, transparent 4.6px),
+    linear-gradient(var(--ink), var(--ink)) 50% 4px / 2px 100% no-repeat;
+}
+
 /* Portada */
 #hero {
   overflow: clip;
@@ -365,12 +379,6 @@ nav a:hover {
 }
 #hero[data-light='rain'] {
   background: linear-gradient(#93a3b3, #cdd6de 72%) #93a3b3;
-}
-#hero[data-light='night'] .note {
-  color: var(--haze);
-}
-#hero[data-light='rain'] .note {
-  color: inherit;
 }
 #hero::before {
   position: absolute;
@@ -395,20 +403,6 @@ nav a:hover {
   to {
     background-position: -120px 320px;
   }
-}
-#hero[data-dash='blue'] {
-  --dash: #34506d;
-}
-#hero[data-dash='sand'] {
-  --dash: #cdbb9f;
-}
-#hero:not([data-dash='graphite']) .pair::before {
-  background:
-    linear-gradient(#fff5, #fff2 7%, #0000 26%, #0004 30%, #0000 34%, #0003),
-    var(--dash);
-}
-#hero[data-dash='sand'] :is(.pair, .ambience) {
-  color: var(--ink);
 }
 .ambience {
   position: absolute;
@@ -437,22 +431,9 @@ nav a:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Enseña el color que viene después. */
-#dash::before {
-  content: '';
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #34506d;
-  outline: 1.5px solid;
-}
-[data-dash='blue'] #dash::before {
-  background: #cdbb9f;
-}
-[data-dash='sand'] #dash::before {
-  background: #2b2f33;
-}
 .hero {
+  /* Alto del salpicadero que se ve. El texto termina siempre por encima. */
+  --floor: 172px;
   display: grid;
   grid-template-columns: 1.02fr 1fr;
   align-items: center;
@@ -462,7 +443,7 @@ nav a:hover {
   isolation: isolate;
 }
 .intro {
-  padding-block: 30px 90px;
+  padding-block: 30px calc(var(--floor) + 18px);
 }
 .intro > p:not(.note) {
   text-wrap: balance;
@@ -493,7 +474,7 @@ nav a:hover {
   position: absolute;
   z-index: -1;
   left: 50%;
-  bottom: -90px;
+  bottom: calc(var(--floor) - 262px);
   width: max(1500px, 130vw);
   height: 262px;
   translate: -50%;
@@ -1252,6 +1233,44 @@ time {
   font-size: 16px;
   color: var(--soft);
 }
+.ideas {
+  margin-bottom: 44px;
+}
+.ideas > p {
+  color: var(--soft);
+  margin-top: 8px;
+}
+#ideas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+#ideas li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 24px 14px 14px;
+  border-radius: 20px;
+  background: #ffffff12;
+}
+#ideas img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--haze);
+}
+#ideas h4 {
+  margin: 0;
+  font: 600 21px/1.15 Fredoka;
+}
+#ideas p {
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--soft);
+}
 .team {
   display: grid;
   grid-template-columns: 300px 1fr;
@@ -1544,7 +1563,32 @@ summary::after {
     grid-template-columns: 1fr;
   }
 }
+@media (min-width: 901px) {
+  /* Sobre el salpicadero, que es siempre negro, junto al botón de la luz. */
+  #hero .note {
+    position: absolute;
+    left: 60px;
+    bottom: 24px;
+    line-height: 44px;
+    margin: 0;
+    color: #c4cdd6;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .hero {
+    --floor: 146px;
+  }
+  .intro {
+    padding-top: 18px;
+  }
+}
 @media (max-width: 900px) {
+  #hero[data-light='night'] .note {
+    color: var(--haze);
+  }
+  #hero[data-light='rain'] .note {
+    color: inherit;
+  }
   :root {
     --top: 60px;
     font-size: 17px;
@@ -1661,6 +1705,10 @@ summary::after {
   }
   .needs {
     grid-template-columns: 2fr 3fr;
+  }
+  #ideas {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 }
 @media (max-width: 700px) {
@@ -1941,6 +1989,30 @@ summary::after {
   }
   .timeline p,
   .timeline b {
+    font-size: 15px;
+    line-height: 1.38;
+  }
+  .ideas {
+    margin-bottom: 26px;
+  }
+  .ideas > p {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+  #ideas {
+    margin-top: 12px;
+  }
+  #ideas li {
+    grid-template-columns: 92px 1fr;
+    gap: 14px;
+    padding: 10px 14px 10px 10px;
+    border-radius: 16px;
+  }
+  #ideas h4 {
+    font-size: 19px;
+  }
+  #ideas p {
+    margin-top: 3px;
     font-size: 15px;
     line-height: 1.38;
   }

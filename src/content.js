@@ -379,14 +379,29 @@ export const fitsYes = [
   'You have what it takes. We still need to test Milo in real cars.',
 ]
 
-// Portada: luz y color del salpicadero.
+// Portada: la luz de fuera. El salpicadero es siempre negro.
 export const lights = {
   day: ['de día', 'day'],
   night: ['de noche', 'night'],
   rain: ['con lluvia', 'rain'],
 }
-export const dashes = {
-  graphite: ['grafito', 'graphite'],
-  blue: ['azul', 'blue'],
-  sand: ['arena', 'sand'],
-}
+
+// Ideas para después. Todo en condicional: no están hechas ni prometidas.
+export const ideas = [
+  [
+    './cam.webp',
+    ['Una dashcam de Milo', 'A Milo dashcam'],
+    [
+      'Una cámara para el parabrisas, conectada con la app. Si tú le das permiso, tu familia vería la carretera en directo. Antes hay que probarla y resolver la parte legal.',
+      'A windscreen camera connected to the app. With your permission, your family would see the road live. First we need to test it and sort out the legal side.',
+    ],
+  ],
+  [
+    './vistas/portatil-montado.webp',
+    ['Milo fuera del coche', 'Milo out of the car'],
+    [
+      'Con una batería, el Portátil seguiría encendido al sacarlo del coche. Y tendría cosas que hacer también fuera.',
+      'With a battery, the Portable would stay on when you take it out of the car. And it would have things to do out there too.',
+    ],
+  ],
+]

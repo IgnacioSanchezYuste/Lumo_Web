@@ -48,8 +48,8 @@ La primera orden guarda capturas de todas las secciones en `evidencias` (fuera d
 - `src/style.css` tiene los colores de la guía de marca. El naranja `#FF5A36` se reserva para Milo, el botón principal y la línea de la carretera. No lo uses en textos, bordes ni pestañas.
 - `src/cabin.js` dibuja el interior del coche en SVG, con luz de día o de noche según `data-light` o el momento del viaje, y la línea de carretera que une las secciones.
 - `src/showcase.js` lleva la sección de la app. En `public/app/` hay capturas de la cuenta Demo (datos ficticios, en español) y un vídeo sin sonido que solo se descarga al pulsar su botón. Los ejemplos de conversación, familia y carácter están marcados como simulaciones y no envían nada. Para cambiar el vídeo, conserva el nombre `demo.mp4` y actualiza su duración en `index.html` y los subtítulos de `public/app/demo-en.vtt`.
-- La portada tiene dos botones redondos: luz (día, noche, lluvia) y color del salpicadero. Son `data-light` y `data-dash` en `#hero`. «¿Me sirve?» está en `#necesitas` y sus respuestas, en `src/content.js`: explican qué falta, sin prometer compatibilidad.
-- En `#historia`, `aria-current="step"` marca el momento actual. Lo que viene después son objetivos, sin fecha.
+- La portada tiene un botón redondo para la luz (día, noche, lluvia), que es `data-light` en `#hero`. El salpicadero es siempre negro. «¿Me sirve?» está en `#necesitas` y sus respuestas, en `src/content.js`: explican qué falta, sin prometer compatibilidad.
+- En `#historia`, `aria-current="step"` marca el momento actual. Lo que viene después son objetivos, sin fecha. Debajo, «Si el Kickstarter va bien» enseña dos ideas (`ideas` en `src/content.js`): van en condicional, porque no están hechas ni prometidas. `public/cam.webp` sale de las piezas de `camara/modelos-3d` de Hyper_Pilot.
 - El idioma se guarda en `localStorage`. El nombre que se escribe para el saludo no sale del navegador ni se guarda.
 - Los tests vigilan que no falte ninguna traducción, que «Aún por decidir» salga una sola vez y que no haya archivos publicados sin usar.
 
